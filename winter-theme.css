@@ -1,0 +1,91 @@
+/* 香檳冬夜・歲末暖光 — V41_5 appearance only. */
+:root{--cw-ink:#172d42;--cw-gold:#b38b50;--cw-line:#dbc7a5;--cw-ivory:#fffcf5;--primary-color:#243d53!important;--border-color:#dcccad!important}
+html,html body{background:#f6f3ed!important;color:#263c4f!important}
+html body{background-image:radial-gradient(ellipse at 5% 15%,#ead7ad27,transparent 40%),radial-gradient(ellipse at 95% 70%,#dec69c20,transparent 42%)!important;background-attachment:scroll!important;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif!important}
+html body .header,html body #timeNoticeBar,html body .card{background:linear-gradient(120deg,#fffefa,#faf6ef)!important;border-color:#d9c6a6!important;box-shadow:0 3px 13px #71552d0a,inset 0 1px 0 #fff!important}
+html body .header{border-radius:14px!important}
+html body .header .header-left #eventSelect,html body .header #eventSelect.event-select,html body .header .header-left #eventSelect:is(:hover,:focus,:focus-visible,.v2020-attention){color:#203b51!important;background:#fffefb!important;border-color:#d7c5a5!important}
+html body .admin-btn{background:linear-gradient(#fffefb,#f7f0e3)!important;border-color:#d5bd93!important;color:#324759!important}
+html body .header .header-left .company-candy-logo>.company-candy-strokes{background:#294252!important;filter:drop-shadow(0 1px 0 #fff)!important}
+html body #timeNoticeBar{border:1px solid #c9aa76!important;border-radius:16px!important;background:linear-gradient(110deg,#fffefb,#faf5eb)!important;box-shadow:inset 0 0 0 3px #fffdf8,inset 0 0 0 4px #e9dbc2,0 3px 0 #e6d7ba,0 5px 12px #74572c0c!important}
+html body #timeNoticeBar::before{border-color:#dccaab!important}
+html body #timeNoticeBar .h24-deadline,html body #timeNoticeBar .v44-deadline-copy{color:#344554!important}
+html body #timeNoticeBar .v44-deadline-copy strong{color:#956e32!important}
+html body #timeNoticeBar .v44-deadline-copy small{color:#8b7a64!important}
+html body #timeNoticeBar .h24-clock{background:#f7efdf!important;border-color:#e0cfad!important;color:#ad8444!important}
+html body #timeNoticeBar .h24-clock::before,html body #timeNoticeBar .h24-clock::after{display:none!important;content:none!important}
+html body #timeNoticeBar .v44-notice-actions>#countdownTimer,html body #timeNoticeBar .v44-notice-actions>button#shibaFeedbackOpen,html body #timeNoticeBar .v44-notice-actions>button#shibaFeedbackOpen:is(:hover,:active,:focus,:focus-visible){background:linear-gradient(#fffdf7,#f6ecdb)!important;border:1px solid #cfb27c!important;color:#765b2e!important;box-shadow:inset 0 1px 0 #fff,0 2px 3px #8c6d3412!important}
+html body #timeNoticeBar #shibaFeedbackOpen .yt-feedback-label{color:#765b2e!important}
+html body #timeNoticeBar .feedback-mark{color:#b18a4a!important}
+html body .nav-tabs>button.tab-btn:is(#tabOrder,#tabCancel),html body .nav-tabs>button.tab-btn:is(#tabOrder,#tabCancel)>.c1-enamel-button-face{aspect-ratio:1600/599!important}
+html body .nav-tabs>button.tab-btn:is(#tabOrder,#tabCancel)>.c1-enamel-button-face{opacity:1!important;filter:none!important}
+html body .nav-tabs>button.tab-btn#tabCancel.active .c1-enamel-button-face{opacity:1!important}
+html body .nav-tabs>button.tab-btn:is(#tabOrder,#tabCancel):focus-visible{outline:2px solid #a57b3a!important;outline-offset:4px!important;filter:none!important}
+html body .modern-blessing-banner.c1-winter-footer{background:none!important;padding:0!important;border:1px solid #b59a6e!important;box-shadow:0 2px 4px #6848201a!important;border-radius:12px!important;overflow:hidden!important}
+html body .modern-blessing-banner.c1-winter-footer::before,html body .modern-blessing-banner.c1-winter-footer::after{display:none!important;content:none!important}
+html body .modern-blessing-banner .c1-footer-scene{width:100%!important;height:auto!important;aspect-ratio:3/1!important;object-fit:contain!important;display:block!important;filter:none!important}
+html body #pageRules .card{border-color:#cbb38b!important;box-shadow:inset 0 0 0 3px #fffdf7,inset 0 0 0 4px #e9dcc5,0 5px 17px #7054310b!important}
+html body #pageRules .card h2{color:#203b51!important;border-bottom-color:#e1d0b3!important;font-weight:700!important}
+html body #pageRules .card .forest-rules-copy>p{background:linear-gradient(110deg,#faf3e6,#fffaf1)!important;color:#3c4e5d!important;border-color:#e8d9c0!important}
+html body #pageRules .rule-title{color:#735a33!important;background:#f3ead9!important;border:1px solid #e4d3b8!important}
+html body #pageRules li{color:#354958!important;border-color:#e9dfcf!important}
+html body #pageRules .h24-corner,html body .forest-sprig,html body .profile-clover-garland{display:none!important}
+html body #pageRules .announcement-charm .c1-clay-charm{animation:none!important;transform:none!important;filter:none!important}
+html body #pageRules .announcement-charm.charm-tl,html body #pageRules .announcement-charm.charm-tr,html body #pageRules .announcement-charm.charm-bl,html body #pageRules .announcement-charm.charm-br{width:64px!important;height:64px!important}
+html body #pageRules .announcement-charm.charm-tl{left:-4px!important;top:-6px!important}
+html body #pageRules .announcement-charm.charm-tr{right:-4px!important;top:-6px!important}
+html body #pageRules .announcement-charm.charm-bl{left:-4px!important;bottom:-6px!important}
+html body #pageRules .announcement-charm.charm-br{right:-4px!important;bottom:-6px!important}
+html body #userInfoCard,html body #pageCancel .card{background:linear-gradient(120deg,#fffdf8,#faf4e9)!important;border:1px solid #cbb087!important;box-shadow:inset 0 0 0 3px #fffdf7,inset 0 0 0 4px #e7d5b7,0 5px 16px #7054310b!important}
+html body #userInfoCard::before,html body #pageCancel .card::before{border-color:#dec9a4!important}
+html body #userInfoCard .profile-card-heading,html body #pageCancel .card>h2{color:#233c51!important;border-color:#dfcba9!important}
+html body #userInfoCard .profile-step,html body #userInfoCard .profile-card-heading::after,html body #pageCancel .card>h2::after{color:#8c672b!important;background:linear-gradient(#fff6df,#e5d1a7)!important;border-color:#c5a36c!important}
+html body .form-group label,html body #userInfoCard label{color:#334959!important}
+html body #userInfoCard input:not([type=hidden]),html body #pageCancel .form-group input:not([type=hidden]),html body #userInfoCard .hdept-control .hdept-trigger,html body #pageCancel .hdept-control .hdept-trigger,html body textarea{background:#fffdf8!important;color:#213b50!important;border-color:#cbb58d!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-trigger{position:relative!important;border:1px solid #b78e50!important;border-radius:12px!important;background:linear-gradient(120deg,#fffef9,#f7efe1)!important;box-shadow:inset 0 0 0 2px #fff8e9,inset 0 0 0 3px #e2c79b,0 2px 3px #7c5c2c18!important;padding:14px 18px!important}
+html body .hdept-label{color:#243c50!important;font-weight:700!important}
+html body .hdept-arrow{color:#a67933!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-panel{position:relative!important;background:linear-gradient(120deg,#fffef9,#f6ecdc)!important;border:1px solid #b58d52!important;border-radius:15px!important;padding:14px!important;gap:12px!important;box-shadow:inset 0 0 0 3px #fff9ef,inset 0 0 0 4px #d8bc8e,0 7px 18px #74552c12!important;max-height:450px!important;scrollbar-color:#c7a66f #f6efdf}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-option{position:relative!important;min-height:87px!important;gap:11px!important;padding:9px!important;border:1px solid #bb945d!important;border-radius:12px!important;background:linear-gradient(120deg,#fffef8,#f9f1e5)!important;box-shadow:inset 0 0 0 2px #fffdf6,inset 0 0 0 3px #e4ca9e,0 2px 3px #815a2814!important;transform:none!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-option::before{content:'✧'!important;position:absolute!important;right:8px!important;top:3px!important;font-size:16px!important;color:#b3894a!important;line-height:1!important;pointer-events:none!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-option:hover{background:linear-gradient(120deg,#fff9e9,#f7e5c3)!important;border-color:#a57631!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-option[aria-selected=true]{background:linear-gradient(120deg,#fff8df,#f8dfaa)!important;border-color:#9e6d26!important;box-shadow:inset 0 0 0 2px #fff7dd,inset 0 0 0 3px #c99c58,0 2px 3px #815a2820!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-option .dept-painted-cat.winter-dept-photo.cw-portrait{display:block!important;flex:0 0 65px!important;width:65px!important;height:65px!important;padding:0!important;background-color:#182938!important;background-image:url('assets/10-departments.webp')!important;background-size:300% 400%!important;background-position:var(--dept-x) var(--dept-y)!important;background-repeat:no-repeat!important;border:1px solid #b68b4f!important;border-radius:9px!important;box-shadow:inset 0 0 0 1px #e9c994!important;overflow:hidden!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-option .dept-word strong{color:#142c42!important;font-size:15px!important;letter-spacing:.025em!important;white-space:nowrap!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-option .dept-choice-mark{display:grid!important;place-items:center!important;opacity:1!important;color:transparent!important;background:transparent!important;width:17px!important;height:17px!important;border:1px solid #b38b50!important;flex:0 0 17px!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-option[aria-selected=true] .dept-choice-mark{color:#fff!important;background:linear-gradient(#c99d4c,#9d6c27)!important;border-color:#996b2b!important}
+html body #eightCategoryTip.eight-category-tip,html body #v2020-sticky-nav .v2020-compact-tip{background:#faf3e4!important;border-color:#d9c29b!important;border-left-color:#b48b4e!important;color:#334d61!important}
+html body #pageOrder .category-btn,html body #v2020-sticky-nav .category-btn{background:linear-gradient(#fffdf7,#f3e9d6)!important;border-color:#ccb38a!important;color:#2f495c!important}
+html body #pageOrder .category-btn.active,html body #v2020-sticky-nav .category-btn.active{background:#344d60!important;color:#fffdf6!important;border-color:#344d60!important}
+html body .item-card,html body .menu-item{background:#fffdf8!important;border-color:#e1cfaf!important}
+html body .item-name{color:#263f52!important}
+html body #pageOrder .item-remark-input input{background:#fffaf0!important;border-color:#dec7a0!important;color:#334b5e!important}
+html body .btn-submit,html body #pageCancel .btn-submit{background:linear-gradient(#3d596c,#263f52)!important;border-color:#203d51!important;color:#fffdf6!important;box-shadow:inset 0 1px 0 #d7e1e744,0 2px 3px #20384c21!important}
+html body .btn-submit:disabled{background:#d1d1c9!important;border-color:#bfc0b7!important;color:#76796f!important;box-shadow:none!important}
+html body .btn-success{background:#58735c!important;color:#fff!important}
+html body .btn-danger{background:#a15c58!important;color:#fff!important}
+html body .footer-bar{background:#fffaf1f5!important;border-color:#c7a873!important}
+html body .total-price{color:#273f53!important}
+html body .modal-content,html body #shibaFeedbackModal{background:linear-gradient(120deg,#fffdf8,#f8efdf)!important;color:#2c4355!important;border:1px solid #b9965e!important;border-radius:16px!important;box-shadow:0 16px 60px #182b3d30,inset 0 0 0 3px #fff8e8!important}
+html body .modal-content h2,html body .modal-content h3,html body #shibaFeedbackModal h2{color:#243d52!important}
+html body .modal-content input,html body .modal-content select,html body .modal-content textarea,html body #shibaFeedbackModal input,html body #shibaFeedbackModal textarea{background:#fffdf7!important;border-color:#d4bb91!important;color:#2f4557!important}
+html body .loading-overlay{background:#fffaf2ed!important;color:#344d5f!important}
+html body input[type=radio],html body input[type=checkbox]{accent-color:#aa8141!important}
+html body button:focus-visible,html body input:focus-visible,html body textarea:focus-visible{outline:2px solid #af8647!important;outline-offset:3px!important}
+html body button.top-btn.c1-winter-top{width:78px!important}
+@media(max-width:650px){
+ html body #pageRules .announcement-charm.charm-tl,html body #pageRules .announcement-charm.charm-tr,html body #pageRules .announcement-charm.charm-bl,html body #pageRules .announcement-charm.charm-br{width:45px!important;height:45px!important}
+ html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-panel{padding:10px!important;gap:9px!important}
+ html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-option{gap:6px!important;padding:8px 6px!important;min-height:77px!important;border-radius:10px!important}
+ html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-option .dept-painted-cat.winter-dept-photo.cw-portrait{flex-basis:43px!important;width:43px!important;height:51px!important;background-size:356% 400%!important}
+ html body :is(#userInfoCard,#pageCancel) .hdept-option .dept-word strong{font-size:12px!important;letter-spacing:0!important}
+ html body :is(#userInfoCard,#pageCancel) .hdept-option .dept-choice-mark{width:13px!important;height:13px!important;flex-basis:13px!important;font-size:9px!important}
+ html body button.top-btn.c1-winter-top{width:66px!important}
+}
+@media(prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{scroll-behavior:auto!important}}
+/* Replace residual cool-tinted inner surfaces from the previous theme. */
+html body #userInfoCard::before,html body #pageCancel .card::before{background:linear-gradient(180deg,#faf1df55,transparent 130px)!important;border-color:#decaab!important}
+html body #userInfoCard .profile-card-heading,html body #pageCancel .card>h2{background:transparent!important;background-image:none!important}
+html body :is(#userInfoCard,#pageCancel) .hdept-control .hdept-trigger:is(:focus,:focus-visible,[aria-expanded=true]){border-color:#a87c38!important;outline:2px solid #d3b783!important;outline-offset:2px!important;box-shadow:inset 0 0 0 2px #fff8e9,inset 0 0 0 3px #e2c79b,0 0 0 4px #eddfc54d!important}
+html body #adminAuthModal .modal-content input,html body #adminModal .modal-content input,html body #adminModal .modal-content select,html body #shibaFeedbackModal select{background:#fffdf7!important;color:#2d4558!important;border-color:#cfb88f!important}
+html body #confirmItemsList{background:#fffaf0!important;border:1px solid #e7d5b7!important}
