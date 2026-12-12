@@ -2049,6 +2049,24 @@ html body .nav-tabs > button.tab-btn:is(#tabOrder,#tabCancel) > span.christmas-a
   60% { opacity: .93; }
   100% { opacity: 0; transform: translate(var(--dx), -30px) rotate(41deg) scale(.62); }
 }
+@media (max-width: 650px) {
+  .c1-enamel-button-face .christmas-action-trace {
+    stroke: #ffe6a3; stroke-width: 2.8px;
+    filter: drop-shadow(0 0 1px #ad6419) drop-shadow(0 0 4px #f8b94b);
+  }
+  .christmas-action-glow .action-sparkle {
+    width: clamp(12px, calc(var(--size) * 2.2), 21px);
+    filter: drop-shadow(0 0 1px #9a5815) drop-shadow(0 0 3px #efb554);
+  }
+  .top-globe-lit .christmas-action-trace { animation-duration: 1.72s; }
+  .top-globe-lit .action-sparkle { animation-name: christmasActionSparkleMobile; animation-duration: 1.72s; animation-timing-function: linear; }
+}
+@keyframes christmasActionSparkleMobile {
+  0% { opacity: 0; transform: translateY(4px) rotate(-16deg) scale(.42); }
+  13% { opacity: 1; transform: translate(calc(var(--dx) * .28), -7px) rotate(0deg) scale(1.08); }
+  68% { opacity: .94; transform: translate(calc(var(--dx) * .76), -39px) rotate(24deg) scale(.94); }
+  100% { opacity: 0; transform: translate(var(--dx), -61px) rotate(43deg) scale(.62); }
+}
 @media (prefers-reduced-motion: reduce) {
   .top-globe-lit .christmas-action-trace { animation: none; opacity: .65; }
   .top-globe-lit .action-sparkle { animation: none; opacity: .85; }
@@ -6278,7 +6296,9 @@ html body .nav-tabs > button.tab-btn:is(#tabOrder,#tabCancel) > span.christmas-a
       button.classList.remove('top-globe-lit');
       void effect.offsetWidth;
       button.classList.add('top-globe-lit');
-      finish = setTimeout(() => button.classList.remove('top-globe-lit'), 780);
+      const isMobileAction = effect.classList.contains('christmas-action-glow') &&
+        window.matchMedia('(max-width: 650px)').matches;
+      finish = setTimeout(() => button.classList.remove('top-globe-lit'), isMobileAction ? 1900 : 780);
     });
   }
 })();
