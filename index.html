@@ -2556,6 +2556,11 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
 .snow-code-row { margin: 5px 0; }
 .snow-story-copy .snow-code-row strong { margin: 0; user-select: all; -webkit-user-select: all; }
 .snow-finale-saved:empty { display: none; }
+.snow-activity-rules {
+  margin: 6px 0 8px; padding: 7px 9px; border-radius: 7px; background: #fff5e0;
+  color: #51414a; font-size: .88em; line-height: 1.5; white-space: pre-line;
+}
+.snow-story-copy .snow-activity-rules { margin: 6px 0 8px; }
 #christmasRankSavedToast {
   position: fixed; inset: max(16px, env(safe-area-inset-top)) auto auto 50%;
   z-index: 2147483640; transform: translateX(-50%);
@@ -2566,6 +2571,16 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
 }
 #christmasRankSavedToast[hidden] { display: none; }
 .snow-rank-actions .snow-story-start { min-height: 44px; margin: 6px 0 0; flex: 1 1 auto; }
+.snow-story-copy .snow-claim-registered {
+  padding: 8px 10px; margin-bottom: 6px;
+  background: #ddf0e4; border: 1px solid #86ad95; border-radius: 8px;
+  color: #234c37; font-weight: 700;
+}
+.snow-prize-receipt .snow-skip-claim {
+  min-height: 44px; width: 100%; background: #fff8e9; color: #783d4e;
+}
+.snow-prize-receipt .snow-skip-claim[hidden] { display: none; }
+
 
 
 .snow-story-start {
@@ -7721,6 +7736,7 @@ function snowGameIsOpen() { return true; }
 <dialog id="christmasLeaderboard" aria-labelledby="christmasLeaderboardTitle">
   <button type="button" data-close class="snow-story-start">關閉</button>
   <h2 id="christmasLeaderboardTitle">雪夜郵局榮譽榜</h2>
+  <p id="christmasLeaderboardRules" class="snow-activity-rules"></p>
   <p role="status"></p>
   <h3>競速前五名</h3><ol id="christmasFastestRanks"></ol>
   <h3>通關前十名</h3><ol id="christmasRegularRanks"></ol>
@@ -7780,6 +7796,12 @@ function snowGameIsOpen() { return true; }
   const playerKey = 'christmas-quick-live-2026-player';
   let receipt, issuing, full = false;
   const board = document.getElementById('christmasLeaderboard');
+  const raceRules = [
+    '通關前十｜依完成五關的先後順序發放序號，前 10 名可登記領取神秘小禮物，額滿為止。',
+    '競速前五｜12/24 上午 11:00 結算。完成五關並登記後，依五關總用時排名，最快 5 名可獲得神秘小禮物。結算前名次可能變動。',
+    '請本人遊玩並登記。得獎者請於 12/24 中午 12:00 本人領取。'
+  ].join('\n');
+  document.getElementById('christmasLeaderboardRules').textContent = raceRules;
   const privacy = document.getElementById('christmasRacePrivacy');
   const savedToast = document.getElementById('christmasRankSavedToast');
   let savedToastTimer;
@@ -7911,7 +7933,7 @@ function snowGameIsOpen() { return true; }
   const closeEntry = entry.querySelector('[data-close]');
   entryForm.elements.raceDepartment.append(...Array.from(document.getElementById('sfDept').options,
     option => option.cloneNode(true)));
-  let registrationCode = '', registrationSaved = false, finaleSavedNote;
+  let registrationCode = '', registrationSaved = false, finaleSavedNote, refreshPrizeReceipt;
   const goBack = document.getElementById('quickRaceBack');
   const identityFields = [entryForm.elements.raceName, entryForm.elements.raceDepartment];
   goBack.onclick = () => {
@@ -7953,6 +7975,10 @@ function snowGameIsOpen() { return true; }
     entryStatus.textContent = '正在確認登記…';
     try {
       if (await testReady) await raceRequest('christmasRaceRegister', {name, department, code:registrationCode});
+      if (registrationCode && receipt && receipt.code === registrationCode && await testReady) {
+        receipt.claimRegistered = true;
+        if (refreshPrizeReceipt) refreshPrizeReceipt();
+      }
       registrationSaved = true;
       for (const field of identityFields) field.disabled = true;
       entrySubmit.textContent = '返回上榜設定';
@@ -8067,13 +8093,19 @@ function snowGameIsOpen() { return true; }
     register.type = 'button';
     register.className = 'snow-story-start';
     register.disabled = true;
-    register.onclick = () => showRegistration(receipt && receipt.code);
+    register.onclick = () => showRegistration(receipt && !receipt.claimRegistered ? receipt.code : '');
+    const skipClaim = addLine(section, 'button', '我已登記過通關獎，只登記競速');
+    skipClaim.type = 'button';
+    skipClaim.className = 'snow-story-start snow-skip-claim';
+    skipClaim.hidden = true;
+    skipClaim.onclick = () => showRegistration('');
     finaleSavedNote = addLine(section, 'p', '');
     finaleSavedNote.className = 'snow-finale-saved';
     finaleSavedNote.setAttribute('role', 'status');
 
     async function showReceipt() {
       register.disabled = true;
+      skipClaim.hidden = true;
       receiptState.replaceChildren();
       addLine(receiptState, 'p', '正在查詢通關名次…');
       try {
@@ -8082,6 +8114,11 @@ function snowGameIsOpen() { return true; }
         if (result.unconnected) {
           addLine(receiptState, 'p', '快測後端尚未連線，目前只預覽表單。');
           register.textContent = '預覽登記表單';
+        } else if (result.code && result.claimRegistered) {
+          const registered = addLine(receiptState, 'p', '通關獎已登記，無法重複登記。');
+          registered.className = 'snow-claim-registered';
+          addLine(receiptState, 'p', '序號 ' + result.code + '。再次挑戰可更新競速成績。');
+          register.textContent = '登記競速成績';
         } else if (result.code) {
           addLine(receiptState, 'h3', '第 ' + result.rank + ' 名通關・獲得神秘小禮物');
           const codeRow = addLine(receiptState, 'div', '');
@@ -8089,6 +8126,7 @@ function snowGameIsOpen() { return true; }
           addLine(codeRow, 'strong', result.code);
           addLine(receiptState, 'p', '可截圖保存。序號會自動帶入下方表單。');
           register.textContent = '填寫領獎與競速資料';
+          skipClaim.hidden = false;
         } else {
           addLine(receiptState, 'p', result.closed ? '通關獎已結算。' : '前 10 名通關禮物已額滿。');
           register.textContent = '登記競速成績';
@@ -8103,6 +8141,7 @@ function snowGameIsOpen() { return true; }
         retry.onclick = showReceipt;
       }
     }
+    refreshPrizeReceipt = showReceipt;
     showReceipt();
     const race = document.createElement('section');
     race.className = 'snow-prize-receipt snow-rank-summary';
@@ -8110,6 +8149,8 @@ function snowGameIsOpen() { return true; }
     addLine(race, 'h3', '競速成績');
     const status = addLine(race, 'p', '正在確認五關用時…');
     status.setAttribute('role', 'status');
+    const rules = addLine(race, 'p', raceRules);
+    rules.className = 'snow-activity-rules';
     const rankActions = addLine(race, 'div', '');
     rankActions.className = 'snow-rank-actions';
     const ranks = addLine(rankActions, 'button', '查看榮譽榜');
