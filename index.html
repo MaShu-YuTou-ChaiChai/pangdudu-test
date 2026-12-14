@@ -6775,15 +6775,15 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   }
 
   document.addEventListener('snow-post-chapter', event => {
-    const { index, progress, control, begin } = event.detail;
+    const { index, progress, control, begin, locked } = event.detail;
     close();
     returnTo = control;
     const chapter = chapters[index];
-    scene.dataset.storyMode = begin && chapter.mode === 'santa' ? 'cat' : chapter.mode;
+    scene.dataset.storyMode = locked ? 'bell' : begin && chapter.mode === 'santa' ? 'cat' : chapter.mode;
     for (const [piece, cell] of cells.entries()) {
       cell.textContent = piece < progress ? pieces[piece] : '·';
       cell.classList.toggle('has-piece', piece < progress);
-      cell.classList.toggle('current-piece', piece === index);
+      cell.classList.toggle('current-piece', !locked && piece === index);
     }
     scene.hidden = false;
     void scene.offsetWidth;
@@ -6794,12 +6794,28 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
       const copy = document.createElement('div');
       copy.className = 'snow-story-copy';
       dismiss.hidden = false;
+      if (locked) {
+        addText(copy, 'h2', '第 ' + (progress + 1) + ' 關尚未完成');
+        addText(copy, 'p', '完成目前的挑戰，就能繼續找下一條線索。');
+        const hint = progress === 0
+          ? '往頁尾找推雪球的小企鵝，點雪球就能從第一關開始。'
+          : chapters[progress - 1].clue.replace(/^線索 [0-9]+：/, '');
+        addText(copy, 'p', hint, 'snow-story-riddle');
+        message.replaceChildren(copy);
+        return;
+      }
       if (begin) {
-        const ordinal = ['','第一','第二','第三','第四'][index];
-        addText(copy, 'h2', '恭喜找到' + ordinal + '條線索！');
-        addText(copy, 'p', index === 4
+        if (index === 0) {
+          addText(copy, 'h2', '雪夜郵局 · 遺失的地址');
+          addText(copy, 'p', '平安夜出發前，一陣風把禮物的地址紙吹成四片。小企鵝在雪地裡發現一顆雪球，旁邊印著一枚雪夜郵局的章。');
+          addText(copy, 'p', '幫小企鵝打開禮物盒，找回第一片地址，讓禮物趕在聖誕節送到。', 'snow-story-riddle');
+        } else {
+          const ordinal = ['','第一','第二','第三','第四'][index];
+          addText(copy, 'h2', '恭喜找到' + ordinal + '條線索！');
+          addText(copy, 'p', index === 4
           ? '聖誕老人已備好雪橇。完成最後的挑戰，就能把禮物送到收件人手上。'
-          : '遺失的禮物地址又有了新消息。完成這一關，就能拿到下一條線索。');
+            : '遺失的禮物地址又有了新消息。完成這一關，就能拿到下一條線索。');
+        }
         const challenge = document.createElement('button');
         challenge.type = 'button';
         challenge.className = 'snow-story-start';
@@ -6822,7 +6838,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
       if (begin) message.querySelector('.snow-story-start').focus({ preventScroll: true });
     }
     dismiss.hidden = false;
-    if (begin || reduced.matches) show();
+    if (locked || begin || reduced.matches) show();
     else reveal = setTimeout(show, chapter.mode === 'santa' ? 2250 : 400);
   });
 
@@ -6988,8 +7004,9 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   }
 
   function showChapter(index, control, begin) {
+    const locked = index > progress;
     document.dispatchEvent(new CustomEvent('snow-post-chapter', {
-      detail: { index, progress, control, begin }
+      detail: { index, progress, control, begin, locked }
     }));
   }
 
@@ -6999,7 +7016,6 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     if (won) {
       progress = Math.max(progress, level + 1);
       try { sessionStorage.setItem(progressKey, String(progress)); } catch {}
-      updateLocks();
       openingStory = true;
       dialog.close();
       showChapter(level, currentControl);
@@ -7336,12 +7352,6 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   penguin.addEventListener('load', () => {
     if (dialog.open && state === 'ready') draw();
   });
-  function updateLocks() {
-    chapterButtons.forEach((control, index) => {
-      control.disabled = index > progress;
-    });
-  }
-
   function openRound(index, control) {
     if (dialog.open || index !== progress) return;
     currentControl = control;
@@ -7354,13 +7364,11 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   chapterButtons.forEach((control, index) => {
     control.addEventListener('click', event => {
       event.stopImmediatePropagation();
-      if (dialog.open || index > progress) return;
-      if (index < progress) showChapter(index, control);
-      else if (index === 0) openRound(index, control);
+      if (dialog.open) return;
+      if (index !== progress) showChapter(index, control);
       else showChapter(index, control, () => openRound(index, control));
     }, true);
   });
-  updateLocks();
   steering.addEventListener('input', () => {
     if (state === 'ended') return;
     const inset = sledInset();
