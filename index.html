@@ -2546,7 +2546,22 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   padding: 7px 10px; background: #fff2d7; border-bottom: 1px solid #d7bc8d;
 }
 .snow-finale-actions .snow-story-start { margin: 0; }
-.snow-finale-note { color: #51403e; font: 650 12px/1.3 system-ui,sans-serif; }
+.snow-story-finale #christmasSleighMessage .snow-story-scene-art { height: min(23dvh, 175px); }
+.snow-story-finale .snow-story-blessing {
+  margin: 3px 0 10px; padding: 0; border: 0; text-align: left; background: transparent;
+}
+.snow-story-finale .snow-prize-receipt { margin-top: 8px; padding: 10px; }
+.snow-story-finale .snow-prize-receipt > .snow-story-start { width: 100%; }
+.snow-code-row, .snow-rank-actions { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+.snow-code-row { margin: 5px 0; }
+.snow-story-copy .snow-code-row strong { margin: 0; user-select: all; -webkit-user-select: all; }
+.snow-copy-code {
+  min-height: 44px; padding: 5px 13px; border-radius: 7px; border: 1px solid #b9926b;
+  background: #fff8eb; color: #703447; font: inherit; cursor: pointer;
+}
+.snow-copy-status:empty { display: none; }
+.snow-rank-actions .snow-story-start { min-height: 44px; margin: 6px 0 0; flex: 1 1 auto; }
+
 
 .snow-story-start {
   display: block; min-height: 44px; margin: 10px auto 0; padding: 5px 18px;
@@ -6497,7 +6512,22 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   </div>
 </section>
 <!-- 將獨立意見回饋 Apps Script 的 /exec 網址填入 content。 -->
-<meta name="christmas-feedback-api" content="">
+<meta name="christmas-feedback-api" content="https://script.google.com/macros/s/AKfycbyOa1ZoRoqgDOx01rjInrflz0xLKWH6s7_f4pK8c91hyLdpiHho0ey6Lq0vpPKhAWIDqQ/exec">
+<script id="christmas-quick-connection">
+const christmasQuickCapabilities = (async () => {
+  const endpoint = document.querySelector('meta[name="christmas-feedback-api"]').content.trim();
+  if (!endpoint) return null;
+  const url = new URL(endpoint);
+  url.searchParams.set('action', 'christmasQuickTestStatus');
+  try {
+    const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000)});
+    const data = await response.json();
+    return response.ok && data.status === 'success' && data.mode === 'quick-test' ? data : null;
+  } catch {
+    return null;
+  }
+})();
+</script>
 <script id="shiba-feedback-js">
 (function(){'use strict';
   // 意見回饋獨立 Apps Script，不與正式點餐訂單 API 混用。
@@ -6528,7 +6558,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     if(prize) anonymous.checked=false;
     anonymous.disabled=prize;
     nameInput.required=deptInput.required=prize;
-    messageInput.placeholder=prize?'請只填得獎序號，例如 ELF03':normalPlaceholder;
+    messageInput.placeholder=prize?'請填通關時顯示的五碼序號':normalPlaceholder;
     syncIdentity();
   }
   function syncIdentity(){identity.hidden=anonymous.checked;identity.style.display=anonymous.checked?'none':'';}
@@ -6551,12 +6581,16 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
       if(!/^[A-Z]{3}(0[1-9]|10)$/i.test(message)){status.textContent='請在意見內容填入完整的得獎序號。';return;}
       if(!nameInput.value.trim()||!deptInput.value){status.textContent='請填寫姓名並選擇部門。';return;}
     }
-    const data={action:'submitFeedback',kind,message,anonymous:anonymous.checked,
+    const data={action:'submitFeedback',mode:'quick-test',kind,message,anonymous:anonymous.checked,
       name:anonymous.checked?'':document.getElementById('sfName').value.trim(),
       department:anonymous.checked?'':document.getElementById('sfDept').value,
       website:form.elements.sfWebsite.value};
     sending=true;submit.disabled=true;submit.textContent='正在送出…';status.textContent='';
     try{
+      const capability = await christmasQuickCapabilities;
+      if (!capability || capability.testFeedback !== true) {
+        throw new Error('這個部署尚未啟用快測意見回饋，請更新後再試');
+      }
       success.querySelector('h3').textContent='意見已成功送出';
       const controller=new AbortController(); const timeout=setTimeout(()=>controller.abort(),16000);
       let result;
@@ -6565,7 +6599,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
         result=await response.json();
       }finally{clearTimeout(timeout);}
       if(!result||result.status!=='success')throw new Error(result&&result.message||'伺服器未確認寫入');
-      successCopy.textContent=kind==='遊戲領獎'?'領獎登記已收到。發放時間為 12/24（四）中午 12:00。':normalSuccess;
+      successCopy.textContent=kind==='遊戲領獎'?'測試領獎登記已收到。':'已寫入快測意見回饋分頁。';
       form.hidden=true;success.hidden=false;doneBtn.focus();
     }catch(err){status.textContent='送出未確認成功，請先不要重複送出。原因：'+(err.name==='AbortError'?'連線逾時':String(err.message||err));}
     finally{sending=false;submit.disabled=false;submit.textContent='送出意見';}
@@ -6944,15 +6978,13 @@ function snowGameIsOpen() { return true; }
         copy.append(challenge, hours);
       } else {
         addText(copy, 'h2', chapter.title);
-        addText(copy, 'p', chapter.detail);
+        if (!finale) addText(copy, 'p', chapter.detail);
         if (chapter.clue) addText(copy, 'p', chapter.clue, 'snow-story-riddle');
       }
       if (!begin && chapter.mode === 'santa') {
         const blessing = document.createElement('div');
         blessing.className = 'snow-story-blessing';
-        addText(blessing, 'h3', '聖誕快樂');
-        addText(blessing, 'p', '叮咚！你的聖誕好運送到了。');
-        addText(blessing, 'p', '願這個冬天，好事常來，笑容常在。');
+        addText(blessing, 'p', '聖誕快樂！願這個冬天，好事常來，笑容常在。');
         copy.append(blessing);
       }
       const artId = begin
@@ -7670,18 +7702,8 @@ function snowGameIsOpen() { return true; }
 </style>
 <script id="christmas-prize-script">
 (() => {
-  const apiUrl = 'https://script.google.com/macros/s/AKfycbyOa1ZoRoqgDOx01rjInrflz0xLKWH6s7_f4pK8c91hyLdpiHho0ey6Lq0vpPKhAWIDqQ/exec';
-  const testReady = (async () => {
-    const url = new URL(apiUrl);
-    url.searchParams.set('action', 'christmasQuickTestStatus');
-    try {
-      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000)});
-      const data = await response.json();
-      return response.ok && data.status === 'success' && data.mode === 'quick-test';
-    } catch {
-      return false;
-    }
-  })();
+  const apiUrl = document.querySelector('meta[name="christmas-feedback-api"]').content.trim();
+  const testReady = christmasQuickCapabilities.then(data => Boolean(data && data.mode === 'quick-test'));
   const notice = document.getElementById('christmasPrizeFull');
   const scene = document.getElementById('christmasSleighScene');
   const playerKey = 'christmas-quick-live-2026-player';
@@ -7809,6 +7831,7 @@ function snowGameIsOpen() { return true; }
     registrationCode = code || '';
     entryCode.hidden = !registrationCode;
     entryCode.querySelector('strong').textContent = registrationCode;
+    entry.querySelector('h2').textContent = registrationCode ? '登記領獎與競速' : '登記競速成績';
     entryStatus.textContent = '';
     entryHint.textContent = receipt
       ? '請填測試姓名與部門。榜上預設顯示「神秘送件員」。'
@@ -7842,7 +7865,9 @@ function snowGameIsOpen() { return true; }
       entrySubmit.textContent = '返回上榜設定';
       entryForm.hidden = true;
       entryResult.hidden = false;
-      entryResult.textContent = await testReady ? '已寫入快測分頁，這筆成績僅供驗證。' : '預覽完成，沒有送出任何資料。';
+      entryResult.textContent = await testReady
+        ? (registrationCode ? '領獎與競速資料已登記。' : '競速成績已登記。')
+        : '預覽完成，沒有送出任何資料。';
       privacy.hidden = false;
       privacy.querySelector('input:checked').focus();
     } catch (error) {
@@ -7931,33 +7956,63 @@ function snowGameIsOpen() { return true; }
     if (index !== 4 || begin) return;
     const section = document.createElement('section');
     section.className = 'snow-prize-receipt';
-    section.setAttribute('aria-live', 'polite');
+    const receiptState = addLine(section, 'div', '');
+    receiptState.setAttribute('aria-live', 'polite');
     copy.append(section);
+    const register = addLine(section, 'button', '填寫登記資料');
+    register.type = 'button';
+    register.className = 'snow-story-start';
+    register.disabled = true;
+    register.onclick = () => showRegistration(receipt && receipt.code);
 
     async function showReceipt() {
-      section.replaceChildren();
-      addLine(section, 'p', '正在確認神秘禮物名額…');
+      register.disabled = true;
+      receiptState.replaceChildren();
+      addLine(receiptState, 'p', '正在查詢通關名次…');
       try {
         const result = await issue();
-        section.replaceChildren();
+        receiptState.replaceChildren();
         if (result.unconnected) {
-          addLine(section, 'p', '快測後端尚未連線，沒有發放測試序號。請更新意見箱部署後重新開啟。');
+          addLine(receiptState, 'p', '快測後端尚未連線，目前只預覽表單。');
+          register.textContent = '預覽登記表單';
         } else if (result.code) {
-          addLine(section, 'h3', '快測第 ' + result.rank + ' 名通關，已取得測試序號！');
-          addLine(section, 'strong', result.code);
-          addLine(section, 'p', '請先截圖保存序號。到「意見回饋」選「遊戲領獎」，在意見內容填上序號，再填姓名與部門。');
-          addLine(section, 'p', '這是測試序號，僅供核對登記流程。');
-          addLine(section, 'p', '噓！這份神秘禮物先留在你的小祕密裡，讓同事也能自己發現。🤫');
-        } else if (result.closed && !result.full) {
-          addLine(section, 'p', '通關獎已結算。');
+          addLine(receiptState, 'h3', '第 ' + result.rank + ' 名通關・獲得神秘小禮物');
+          const codeRow = addLine(receiptState, 'div', '');
+          codeRow.className = 'snow-code-row';
+          const code = addLine(codeRow, 'strong', result.code);
+          const copyButton = addLine(codeRow, 'button', '複製');
+          copyButton.type = 'button';
+          copyButton.className = 'snow-copy-code';
+          copyButton.setAttribute('aria-label', '複製領獎序號');
+          const clipboardStatus = addLine(receiptState, 'p', '');
+          clipboardStatus.className = 'snow-copy-status';
+          clipboardStatus.setAttribute('role', 'status');
+          copyButton.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(result.code);
+              clipboardStatus.textContent = '已複製序號。';
+            } catch {
+              const selection = window.getSelection();
+              const range = document.createRange();
+              range.selectNodeContents(code);
+              if (selection) {
+                selection.removeAllRanges();
+                selection.addRange(range);
+              }
+              clipboardStatus.textContent = '請長按序號手動複製。';
+            }
+          };
+          addLine(receiptState, 'p', '測試序號會自動帶入下方表單。');
+          register.textContent = '填寫領獎與競速資料';
         } else {
-          addLine(section, 'h3', '恭喜完成雪夜郵局的任務！');
-          addLine(section, 'p', '前 10 名通關禮物已額滿。');
+          addLine(receiptState, 'p', result.closed ? '通關獎已結算。' : '前 10 名通關禮物已額滿。');
+          register.textContent = '登記競速成績';
         }
-      } catch {
-        section.replaceChildren();
-        addLine(section, 'p', '目前無法確認名次，請再試一次。');
-        const retry = addLine(section, 'button', '重新確認');
+        register.disabled = false;
+      } catch (error) {
+        receiptState.replaceChildren();
+        addLine(receiptState, 'p', error.message || '目前無法確認名次。');
+        const retry = addLine(receiptState, 'button', '重新確認');
         retry.type = 'button';
         retry.className = 'snow-story-start';
         retry.onclick = showReceipt;
@@ -7965,32 +8020,18 @@ function snowGameIsOpen() { return true; }
     }
     showReceipt();
     const race = document.createElement('section');
-    race.className = 'snow-prize-receipt';
+    race.className = 'snow-prize-receipt snow-rank-summary';
     copy.append(race);
-    addLine(race, 'h3', '雪夜郵局競速榜');
+    addLine(race, 'h3', '競速成績');
     const status = addLine(race, 'p', '正在確認五關用時…');
     status.setAttribute('role', 'status');
-    const register = addLine(race, 'button', '登記競速成績');
-    register.type = 'button';
-    register.className = 'snow-story-start';
-    register.disabled = Boolean(apiUrl);
-    register.onclick = async () => {
-      register.disabled = true;
-      try { showRegistration((await issue()).code); }
-      catch (error) { status.textContent = error.message; }
-      finally { register.disabled = false; }
-    };
-    const entryBar = document.createElement('div');
-    entryBar.className = 'snow-finale-actions';
-    const scrollNote = addLine(entryBar, 'span', '↓ 下滑看禮物資訊・關閉後可點頁尾企鵝返回');
-    scrollNote.className = 'snow-finale-note';
-    entryBar.prepend(register);
-    copy.parentElement.prepend(entryBar);
-    const ranks = addLine(race, 'button', '查看榮譽榜');
+    const rankActions = addLine(race, 'div', '');
+    rankActions.className = 'snow-rank-actions';
+    const ranks = addLine(rankActions, 'button', '查看榮譽榜');
     ranks.type = 'button';
     ranks.className = 'snow-story-start';
     ranks.onclick = openBoard;
-    const replay = addLine(race, 'button', '再挑戰五關');
+    const replay = addLine(rankActions, 'button', '再挑戰五關');
     replay.type = 'button';
     replay.className = 'snow-story-start';
     replay.hidden = Boolean(apiUrl);
@@ -8023,10 +8064,10 @@ function snowGameIsOpen() { return true; }
       status.textContent = '五關用時 ' + duration(result.totalMs) + '・' +
         (result.registered ? '已登記第 ' + result.rank + ' 名' : '登記後預估第 ' + result.rank + ' 名') +
         (result.closed ? '・已結算' : '・暫定（同姓名與部門採最快一筆）');
-      register.disabled = result.closed && !result.registered;
+
     }).catch(error => {
       status.textContent = error.message;
-      testReady.then(ready => { if (!ready) { register.disabled = false; replay.hidden = false; } });
+      testReady.then(ready => { if (!ready) replay.hidden = false; });
     });
   });
   document.addEventListener('snow-post-final-win', () => { issue().catch(() => {}); });
