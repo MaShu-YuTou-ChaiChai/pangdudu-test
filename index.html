@@ -2539,14 +2539,14 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   overscroll-behavior: contain;
 }
 .snow-story-finale #christmasSleighMessage .snow-story-scene-art {
-  height: min(30dvh, 230px); aspect-ratio: auto;
+  height: auto; max-height: min(46dvh, 365px); aspect-ratio: auto;
+  object-fit: contain; object-position: center; background: #fdf4e3;
 }
 .snow-finale-actions {
   position: sticky; top: 0; z-index: 2; display: grid; justify-items: center; gap: 3px;
   padding: 7px 10px; background: #fff2d7; border-bottom: 1px solid #d7bc8d;
 }
 .snow-finale-actions .snow-story-start { margin: 0; }
-.snow-story-finale #christmasSleighMessage .snow-story-scene-art { height: min(23dvh, 175px); }
 .snow-story-finale .snow-story-blessing {
   margin: 3px 0 10px; padding: 0; border: 0; text-align: left; background: transparent;
 }
@@ -2555,11 +2555,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
 .snow-code-row, .snow-rank-actions { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
 .snow-code-row { margin: 5px 0; }
 .snow-story-copy .snow-code-row strong { margin: 0; user-select: all; -webkit-user-select: all; }
-.snow-copy-code {
-  min-height: 44px; padding: 5px 13px; border-radius: 7px; border: 1px solid #b9926b;
-  background: #fff8eb; color: #703447; font: inherit; cursor: pointer;
-}
-.snow-copy-status:empty { display: none; }
+.snow-finale-saved:empty { display: none; }
 .snow-rank-actions .snow-story-start { min-height: 44px; margin: 6px 0 0; flex: 1 1 auto; }
 
 
@@ -7818,7 +7814,7 @@ function snowGameIsOpen() { return true; }
   const closeEntry = entry.querySelector('[data-close]');
   entryForm.elements.raceDepartment.append(...Array.from(document.getElementById('sfDept').options,
     option => option.cloneNode(true)));
-  let registrationCode = '', registrationSaved = false;
+  let registrationCode = '', registrationSaved = false, finaleSavedNote;
   const goBack = document.getElementById('quickRaceBack');
   const identityFields = [entryForm.elements.raceName, entryForm.elements.raceDepartment];
   goBack.onclick = () => {
@@ -7891,7 +7887,12 @@ function snowGameIsOpen() { return true; }
     privacy.dataset.saving = '1';
     try {
       if (await testReady) await raceRequest('christmasRacePrivacy', {alias, showDepartment: privacy.elements.raceDept.checked});
-      status.textContent = !await testReady ? '預覽：未公開任何資料。' : anonymous ? '已設定為匿名上榜。' : '已更新榜上名稱。';
+      status.textContent = '';
+      if (finaleSavedNote) {
+        finaleSavedNote.textContent = !await testReady ? '已完成預覽，未公開資料。'
+          : anonymous ? '已設定為匿名上榜。' : '已儲存上榜設定。';
+      }
+      entry.close();
     } catch (error) { status.textContent = error.message; }
     finally { delete privacy.dataset.saving; }
   });
@@ -7964,6 +7965,9 @@ function snowGameIsOpen() { return true; }
     register.className = 'snow-story-start';
     register.disabled = true;
     register.onclick = () => showRegistration(receipt && receipt.code);
+    finaleSavedNote = addLine(section, 'p', '');
+    finaleSavedNote.className = 'snow-finale-saved';
+    finaleSavedNote.setAttribute('role', 'status');
 
     async function showReceipt() {
       register.disabled = true;
@@ -7979,30 +7983,8 @@ function snowGameIsOpen() { return true; }
           addLine(receiptState, 'h3', '第 ' + result.rank + ' 名通關・獲得神秘小禮物');
           const codeRow = addLine(receiptState, 'div', '');
           codeRow.className = 'snow-code-row';
-          const code = addLine(codeRow, 'strong', result.code);
-          const copyButton = addLine(codeRow, 'button', '複製');
-          copyButton.type = 'button';
-          copyButton.className = 'snow-copy-code';
-          copyButton.setAttribute('aria-label', '複製領獎序號');
-          const clipboardStatus = addLine(receiptState, 'p', '');
-          clipboardStatus.className = 'snow-copy-status';
-          clipboardStatus.setAttribute('role', 'status');
-          copyButton.onclick = async () => {
-            try {
-              await navigator.clipboard.writeText(result.code);
-              clipboardStatus.textContent = '已複製序號。';
-            } catch {
-              const selection = window.getSelection();
-              const range = document.createRange();
-              range.selectNodeContents(code);
-              if (selection) {
-                selection.removeAllRanges();
-                selection.addRange(range);
-              }
-              clipboardStatus.textContent = '請長按序號手動複製。';
-            }
-          };
-          addLine(receiptState, 'p', '測試序號會自動帶入下方表單。');
+          addLine(codeRow, 'strong', result.code);
+          addLine(receiptState, 'p', '可截圖保存。序號會自動帶入下方表單。');
           register.textContent = '填寫領獎與競速資料';
         } else {
           addLine(receiptState, 'p', result.closed ? '通關獎已結算。' : '前 10 名通關禮物已額滿。');
@@ -8031,7 +8013,7 @@ function snowGameIsOpen() { return true; }
     ranks.type = 'button';
     ranks.className = 'snow-story-start';
     ranks.onclick = openBoard;
-    const replay = addLine(rankActions, 'button', '再挑戰五關');
+    const replay = addLine(rankActions, 'button', '再次挑戰五關');
     replay.type = 'button';
     replay.className = 'snow-story-start';
     replay.hidden = Boolean(apiUrl);
