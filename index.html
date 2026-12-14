@@ -7125,10 +7125,10 @@ function snowGameIsOpen(timestamp = Date.now()) {
   const colors = [['#9a263d','#d46b72'],['#31577f','#78a9c8'],['#275d50','#74a08d'],['#835255','#b98587']];
   const levelLabel = document.getElementById('penguinGameLevel');
   const levels = [
-    { rows: ['W#####', '##BS##'], bonus: 0 },
-    { rows: ['.#W#S.', '###B##', '######'], bonus: 12 },
-    { rows: ['#W..S#', '##B###', '.####.', '######'], bonus: 23 },
-    { rows: ['##WS##', '###B##', '##P###', '######'], bonus: 34 },
+    { rows: ['..##..', '.W##S.', '##B###', '..##..'], bonus: 5 },
+    { rows: ['.####.', '######', '#WBS##', '..##..'], bonus: 20 },
+    { rows: ['.####.', '#W##S#', '##B###', '.####.', '..##..'], bonus: 33 },
+    { rows: ['##..##', '#W..S#', '###B##', '##P###', '######'], bonus: 41 },
     { rows: ['.XXXX.', '#WBS##', '##P###'], bonus: 42, boss: true },
   ];
   const chapterIds = ['penguinGameTrigger', 'christmasGift', 'christmasBell', 'christmasCatTrail', 'christmasSleighTrigger'];
