@@ -2601,9 +2601,36 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
 }
 .snow-story-copy .snow-prize-receipt p + p { margin-top: 5px; }
 </style>
+<style>
+#christmasQuickTestBanner label { display: inline-flex; align-items: center; gap: 5px; padding-inline-start: 8px; }
+#christmasBatchGroup { min-height: 38px; padding: 4px 7px; border: 1px solid #b9c6d7; border-radius: 6px; background: #fffdf5; color: #21364a; font-size: 16px; }
+</style>
 </head>
 <body>
-<p id="christmasQuickTestBanner">聖誕遊戲快測版・全天開放｜打中一盒過關｜登記只寫入測試分頁</p>
+<div id="christmasQuickTestBanner">
+  <span>聖誕連線測試｜每關打掉 2 盒｜資料寫入快測分頁</span>
+  <label>測試組別 <select id="christmasBatchGroup" aria-label="切換測試組別"></select></label>
+</div>
+<script id="christmas-quick-test-group">
+const christmasBatchGroup = (() => {
+  const field = document.getElementById('christmasBatchGroup');
+  const url = new URL(location.href);
+  const requested = Number(url.searchParams.get('xmasTestGroup'));
+  const current = Number.isInteger(requested) && requested >= 1 && requested <= 10 ? requested : 1;
+  for (let group = 1; group <= 10; group++) {
+    const option = document.createElement('option');
+    option.value = String(group);
+    option.textContent = '第 ' + group + ' 組';
+    field.append(option);
+  }
+  field.value = String(current);
+  field.addEventListener('change', () => {
+    url.searchParams.set('xmasTestGroup', field.value);
+    location.assign(url.href);
+  });
+  return current;
+})();
+</script>
   
 
 
@@ -6977,7 +7004,7 @@ function snowGameIsOpen() { return true; }
           addText(copy, 'p', '幫小企鵝打開禮物盒，找回第一片地址，讓禮物趕在聖誕節送到。', 'snow-story-riddle');
         } else if (finalChallenge) {
           addText(copy, 'h2', '最終關 · 雪人守住的禮物');
-          addText(copy, 'p', '地址終於拼齊了。雪人正守著最後一份禮物，這一關也是打中一個禮物盒就能通過，可直接測試最後的賀卡。');
+          addText(copy, 'p', '地址終於拼齊了。雪人正守著最後一份禮物，測試版打掉兩個禮物盒即可通過，接著就能測試最後的賀卡。');
         } else {
           const ordinal = ['', '第一', '第二', '第三'][index];
           addText(copy, 'h2', '恭喜找到' + ordinal + '條線索！');
@@ -6990,7 +7017,7 @@ function snowGameIsOpen() { return true; }
         const hours = document.createElement('p');
         hours.className = 'snow-hours-note';
         hours.setAttribute('role', 'status');
-        hours.textContent = '快測版全天開放。每關打中一個禮物盒即可通過，登記會寫入測試分頁。';
+        hours.textContent = '快測版全天開放。每關打掉兩個禮物盒即可通過，登記會寫入測試分頁。';
         challenge.addEventListener('click', () => {
           close(false);
           begin();
@@ -7051,10 +7078,10 @@ function snowGameIsOpen() { return true; }
       <h2 id="penguinGameTitle">雪橇打禮物</h2>
       <button type="button" class="penguin-game-close" aria-label="關閉雪橇遊戲">×</button>
     </div>
-    <p id="penguinGameInstructions">快測版：左右移動企鵝反彈雪球，打中任一禮物盒就過關。道具：↔ 加長、❄ 減速、✹ 爆爆雪球。清完禮物才有線索。</p>
+    <p id="penguinGameInstructions">測試版：左右移動企鵝反彈雪球，打掉兩個禮物盒即可過關。道具：↔ 加長、❄ 減速、✹ 爆爆雪球。</p>
     <p id="penguinGameStory"></p><div class="penguin-game-hud">
       <span id="penguinGameLevel">第 1 / 5 關</span>
-      <span>剩 <span id="penguinGameCount">12</span> 盒</span>
+      <span>目標 <span id="penguinGameCount">0</span>/2 盒</span>
       <span>雪球 <span id="penguinGameLives">3</span> 顆</span>
     </div>
     <div id="penguinGameBoard" role="region" tabindex="0" aria-label="雪橇打禮物場地" aria-keyshortcuts="ArrowLeft ArrowRight Space">
@@ -7100,7 +7127,7 @@ function snowGameIsOpen() { return true; }
   ];
   const chapterIds = ['penguinGameTrigger', 'christmasGift', 'christmasBell', 'christmasCatTrail', 'christmasSleighTrigger'];
   const chapterButtons = chapterIds.map(id => document.getElementById(id));
-  const progressKey = 'v71-snow-post-quick-live-2026-progress';
+  const progressKey = 'v71-snow-post-two-gifts-2026-progress-' + christmasBatchGroup;
   let progress = 0;
   try {
     const saved = Number(sessionStorage.getItem(progressKey));
@@ -7142,7 +7169,7 @@ function snowGameIsOpen() { return true; }
   }
 
   function hud() {
-    count.textContent = left;
+    count.textContent = Math.min(2, bricks.length - left);
     livesNode.textContent = lives;
     const effects = [];
     if (time < wideUntil) effects.push('雪橇加長 ' + Math.ceil(wideUntil - time) + ' 秒');
@@ -7172,9 +7199,9 @@ function snowGameIsOpen() { return true; }
     guardian = levels[level].boss ? {
       x: 160, hp: guardianHealth, nextThrow: 3.4, phase: 0, slowUntil: 0
     } : null;
-    story.textContent = guardian ? '快測版：擊中任一禮物盒即可通過這一關。' : level === 3
-      ? '清完禮物盒就能找回最後一片地址。◆ 貫穿雪球可穿過一個單層禮物盒。'
-      : '一份禮物的地址被風吹散了。清完這關的禮物盒，就能找回一片地址。';
+    story.textContent = guardian ? '打掉兩個禮物盒，即可查看最終通關賀卡。' : level === 3
+      ? '打掉兩個禮物盒，找回最後一片地址。◆ 貫穿雪球可穿過一個單層禮物盒。'
+      : '打掉兩個禮物盒，就能找回一片地址。';
     bombReady = pierceReady = false;
     burst = null;
     prizes = [];
@@ -7242,7 +7269,7 @@ function snowGameIsOpen() { return true; }
     }
     result.querySelector('strong').textContent = '雪球用完了';
     result.querySelector('small').textContent = left
-      ? '還剩 ' + left + ' 盒禮物，再挑戰一次吧。'
+      ? '還差 ' + Math.max(0, 2 - (bricks.length - left)) + ' 盒達成目標，再挑戰一次吧。'
       : '雪人還守著禮物，再挑戰一次吧。';
     result.hidden = false;
     start.textContent = '重玩這一關';
@@ -7269,15 +7296,30 @@ function snowGameIsOpen() { return true; }
     }
   }
 
-  function hitBrick() {
+  function hitBrick(beforeX, beforeY) {
     for (const g of bricks) {
       if (!g.active) continue;
       const dx = ball.x - Math.max(g.x, Math.min(g.x + g.w, ball.x));
       const dy = ball.y - Math.max(g.y, Math.min(g.y + g.h, ball.y));
       if (dx * dx + dy * dy > radius * radius) continue;
-      g.hp = 1;
+      const passThrough = ball.piercing && g.hp === 1;
+      ball.piercing = false;
       openGift(g);
-      finish(true);
+      if (ball.explosive) detonate(g);
+      if (bricks.length - left >= 2) {
+        count.textContent = 2;
+        finish(true);
+        return;
+      }
+      if (passThrough) return;
+      if ((beforeY + radius <= g.y && ball.vy > 0) ||
+          (beforeY - radius >= g.y + g.h && ball.vy < 0) || Math.abs(dy) >= Math.abs(dx)) {
+        ball.y = beforeY;
+        ball.vy *= -1;
+      } else {
+        ball.x = beforeX;
+        ball.vx *= -1;
+      }
       return;
     }
   }
@@ -7321,7 +7363,7 @@ function snowGameIsOpen() { return true; }
     const half = sledHalf();
     const rallySpeed = 1 + Math.min(.40, Math.max(0, time - 6) * .016);
     const speed = rallySpeed * (time < slowUntil ? .70 : 1);
-    const beforeY = ball.y;
+    const beforeX = ball.x, beforeY = ball.y;
     ball.x += ball.vx * dt * speed;
     ball.y += ball.vy * dt * speed;
     if (ball.x <= radius || ball.x >= width - radius) {
@@ -7347,7 +7389,7 @@ function snowGameIsOpen() { return true; }
         hitGuardian();
       }
     }
-    hitBrick();
+    hitBrick(beforeX, beforeY);
     if (state !== 'playing') return;
     const sledEdgeX = Math.max(sled - half, Math.min(sled + half, ball.x));
     const sledEdgeY = Math.max(sledY, Math.min(sledY + 8, ball.y));
@@ -7793,7 +7835,7 @@ function snowGameIsOpen() { return true; }
   const testReady = christmasQuickCapabilities.then(data => Boolean(data && data.mode === 'quick-test'));
   const notice = document.getElementById('christmasPrizeFull');
   const scene = document.getElementById('christmasSleighScene');
-  const playerKey = 'christmas-quick-live-2026-player';
+  const playerKey = 'christmas-quick-two-gifts-2026-player-' + christmasBatchGroup;
   let receipt, issuing, full = false;
   const board = document.getElementById('christmasLeaderboard');
   const raceRules = [
