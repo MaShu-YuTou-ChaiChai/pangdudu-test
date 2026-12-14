@@ -2603,13 +2603,16 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
 </style>
 <style>
 #christmasQuickTestBanner label { display: inline-flex; align-items: center; gap: 5px; padding-inline-start: 8px; }
+#christmasJumpToFinal { min-height: 40px; padding: 4px 9px; margin: 3px 0 3px 7px; border: 1px solid #d8be95;
+  border-radius: 7px; background: #fff0d2; color: #533344; font: 650 14px system-ui,sans-serif; cursor: pointer; }
 #christmasBatchGroup { min-height: 38px; padding: 4px 7px; border: 1px solid #b9c6d7; border-radius: 6px; background: #fffdf5; color: #21364a; font-size: 16px; }
 </style>
 </head>
 <body>
 <div id="christmasQuickTestBanner">
-  <span>聖誕連線測試｜每關打掉 2 盒｜資料寫入快測分頁</span>
+  <span>三名額快測｜資料寫入快測分頁</span>
   <label>測試組別 <select id="christmasBatchGroup" aria-label="切換測試組別"></select></label>
+  <button type="button" id="christmasJumpToFinal">直接測通關</button>
 </div>
 <script id="christmas-quick-test-group">
 const christmasTestMode = true;
@@ -2700,7 +2703,7 @@ const christmasBatchGroup = (() => {
     </button>
   </div>
 </aside>
-        <p id="christmasPrizeFull" hidden>🎁 前 15 名通關禮物已額滿</p>
+        <p id="christmasPrizeFull" hidden>🎁 測試通關獎的 3 個名額已滿</p>
       </div>
     </div>
 
@@ -7625,6 +7628,14 @@ function snowGameIsOpen() { return true; }
   penguin.addEventListener('load', () => {
     if (dialog.open && state === 'ready') draw();
   });
+  const quickFinal = document.getElementById('christmasJumpToFinal');
+  quickFinal.addEventListener('click', () => {
+    if (dialog.open) return;
+    progress = levels.length;
+    try { sessionStorage.setItem(progressKey, String(progress)); } catch {}
+    showChapter(levels.length - 1, quickFinal);
+  });
+
   document.addEventListener('snow-post-restart-run', () => {
     if (dialog.open || progress !== levels.length) return;
     progress = 0;
@@ -7756,7 +7767,9 @@ function snowGameIsOpen() { return true; }
 
   async function request(action, fields = {}) {
     const ready = await getChristmasCapabilities();
-    if (!ready || ready.prizesOnly !== true) throw new Error('請先更新意見箱部署，再開啟網頁。');
+    if (!ready || ready.prizesOnly !== true || ready.limit !== 3) {
+      throw new Error('請先更新至三名額快測部署，再重新開啟網頁。');
+    }
     const response = await fetch(christmasFeedbackEndpoint, {
       method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'},
       body:JSON.stringify({action, mode:christmasTestMode ? 'quick-test' : '', player:playerId(), ...fields}),
@@ -7801,7 +7814,7 @@ function snowGameIsOpen() { return true; }
       const data = await claimCode();
       section.replaceChildren();
       if (!data.code) {
-        add(section, 'p', data.closed ? '通關獎已結算。' : '前 15 名通關禮物已額滿。');
+        add(section, 'p', data.closed ? '通關獎已結算。' : '測試通關獎的 3 個名額已滿，本組不發序號。');
         return;
       }
       add(section, 'h3', '第 ' + data.rank + ' 名通關・獲得神秘小禮物');
