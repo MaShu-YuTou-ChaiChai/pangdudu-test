@@ -7137,6 +7137,7 @@ function snowGameIsOpen() { return true; }
   function prepare() {
     cancelAnimationFrame(frame);
     roundStarted = false;
+    document.dispatchEvent(new Event('snow-post-reset-attempt'));
     time = 0;
     last = 0;
     steering.valueAsNumber = 500;
@@ -7181,11 +7182,32 @@ function snowGameIsOpen() { return true; }
     }));
   }
 
-  function finish(won) {
+  let awaitingWin = false;
+  function confirmWithBackend(action, index) {
+    return new Promise((resolve, reject) => {
+      document.dispatchEvent(new CustomEvent(action, {detail:{level:index, resolve, reject}}));
+    });
+  }
+
+  async function finish(won) {
     state = 'ended';
     keys.clear();
     if (won) {
-      document.dispatchEvent(new CustomEvent('snow-post-timer-win', {detail:{level}}));
+      awaitingWin = true;
+      start.hidden = false;
+      start.disabled = true;
+      start.textContent = '正在確認通關…';
+      try {
+        await confirmWithBackend('snow-post-confirm-win', level);
+      } catch (error) {
+        start.textContent = '重新同步本關';
+        effect.textContent = error.message;
+        start.focus({preventScroll:true});
+        return;
+      } finally {
+        start.disabled = false;
+      }
+      awaitingWin = false;
       progress = Math.max(progress, level + 1);
       try { sessionStorage.setItem(progressKey, String(progress)); } catch {}
       openingStory = true;
@@ -7521,12 +7543,14 @@ function snowGameIsOpen() { return true; }
     last = now;
     const steps = Math.max(1, Math.ceil(elapsed / .006));
     for (let step = 0; step < steps && state === 'playing'; step++) advance(elapsed / steps);
-    hud();
+    if (state === 'playing' || state === 'ready') hud();
     draw();
     if (state === 'playing') frame = requestAnimationFrame(render);
   }
 
-  function launch() {
+  async function launch() {
+    if (start.disabled) return;
+    if (awaitingWin) { await finish(true); return; }
     if (!snowGameIsOpen()) {
       effect.textContent = '目前尚未開放，請在開放時段回來。';
       return;
@@ -7535,8 +7559,17 @@ function snowGameIsOpen() { return true; }
     if (state === 'ended') prepare();
     if (state !== 'ready') return;
     if (!roundStarted) {
-      roundStarted = true;
-      document.dispatchEvent(new CustomEvent('snow-post-timer-start', {detail:{level}}));
+      start.disabled = true;
+      try {
+        await confirmWithBackend('snow-post-confirm-start', level);
+        if (!dialog.open || state !== 'ready') return;
+        roundStarted = true;
+      } catch (error) {
+        effect.textContent = error.message;
+        return;
+      } finally {
+        start.disabled = false;
+      }
     }
     state = 'playing';
     ball = serve();
@@ -7572,12 +7605,24 @@ function snowGameIsOpen() { return true; }
   }
 
   chapterButtons.forEach((control, index) => {
-    control.addEventListener('click', event => {
+    control.addEventListener('click', async event => {
       event.stopImmediatePropagation();
-      if (dialog.open) return;
-      if (index === 0 && progress === levels.length) showChapter(levels.length - 1, control);
-      else if (index !== progress) showChapter(index, control);
-      else showChapter(index, control, () => openRound(index, control));
+      if (dialog.open || control.disabled) return;
+      control.disabled = true;
+      try {
+        const remote = await confirmWithBackend('snow-post-confirm-progress', index);
+        if (Number.isInteger(remote) && remote >= 0 && remote <= levels.length) {
+          progress = remote;
+          try { sessionStorage.setItem(progressKey, String(progress)); } catch {}
+        }
+        if (index === 0 && progress === levels.length) showChapter(levels.length - 1, control);
+        else if (index === 0 || index === progress) showChapter(progress, control, () => openRound(progress, control));
+        else showChapter(index, control);
+      } catch (error) {
+        window.alert(error.message);
+      } finally {
+        control.disabled = false;
+      }
     }, true);
   });
   steering.addEventListener('input', () => {
@@ -7611,9 +7656,13 @@ function snowGameIsOpen() { return true; }
   });
   board.addEventListener('keyup', event => keys.delete(event.key));
   board.addEventListener('blur', () => keys.clear());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.querySelector('.penguin-game-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => { if (start.disabled) event.preventDefault(); });
+  dialog.addEventListener('click', event => { if (event.target === dialog && !start.disabled) dialog.close(); });
+  dialog.querySelector('.penguin-game-close').addEventListener('click', () => {
+    if (!start.disabled) dialog.close();
+  });
   dialog.addEventListener('close', () => {
+    awaitingWin = false;
     cancelAnimationFrame(frame);
     keys.clear();
     if (!openingStory) currentControl.focus({ preventScroll: true });
@@ -7706,7 +7755,7 @@ function snowGameIsOpen() { return true; }
   let receipt, issuing, full = false;
   const board = document.getElementById('christmasLeaderboard');
   const privacy = document.getElementById('christmasRacePrivacy');
-  let pending = Promise.resolve(), attempt, boardRequest = 0, boardLoading = false;
+  let attempt, boardRequest = 0, boardLoading = false;
 
   function randomId() {
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -7732,20 +7781,31 @@ function snowGameIsOpen() { return true; }
     return result;
   }
 
-  function queueRace(action, fields) {
-    if (!apiUrl) return;
-    pending = pending.catch(() => {}).then(() => raceRequest(action, fields));
-    pending.catch(() => {});
+  function listenForGameRequest(name, operation) {
+    document.addEventListener(name, async ({detail}) => {
+      try {
+        if (!(await testReady)) { detail.resolve(); return; }
+        const capability = await christmasQuickCapabilities;
+        if (capability.progressSync !== true) throw new Error('請先更新意見箱部署，才能繼續同步測試進度。');
+        detail.resolve(await operation(detail.level));
+      } catch (error) {
+        detail.reject(error);
+      }
+    });
   }
 
-  document.addEventListener('snow-post-timer-start', ({detail}) => {
-    if (!apiUrl) return;
-    attempt = {level:detail.level, attempt:randomId()};
-    queueRace('christmasRaceStart', attempt);
+  document.addEventListener('snow-post-reset-attempt', () => { attempt = null; });
+  listenForGameRequest('snow-post-confirm-progress', async () => {
+    const result = await raceRequest('christmasQuickProgress');
+    return result.progress;
   });
-  document.addEventListener('snow-post-timer-win', ({detail}) => {
-    if (!attempt || attempt.level !== detail.level) return;
-    queueRace('christmasRaceWin', attempt);
+  listenForGameRequest('snow-post-confirm-start', async level => {
+    if (!attempt || attempt.level !== level) attempt = {level, attempt:randomId()};
+    await raceRequest('christmasRaceStart', attempt);
+  });
+  listenForGameRequest('snow-post-confirm-win', async level => {
+    if (!attempt || attempt.level !== level) throw new Error('找不到這一關的發球紀錄，請關閉再重開本關。');
+    await raceRequest('christmasRaceWin', attempt);
     attempt = null;
   });
 
@@ -7755,7 +7815,6 @@ function snowGameIsOpen() { return true; }
   }
 
   async function standings() {
-    await pending;
     return raceRequest('christmasStandings');
   }
 
@@ -7922,8 +7981,7 @@ function snowGameIsOpen() { return true; }
     if (receipt) return receipt;
     if (issuing) return issuing;
     issuing = (async () => {
-      await pending;
-      const result = await raceRequest('issueChristmasPrize');
+        const result = await raceRequest('issueChristmasPrize');
       if (!result.code && !result.full && !result.closed) throw new Error('發號未確認');
       receipt = result;
       updateFull(result.full);
@@ -8024,6 +8082,7 @@ function snowGameIsOpen() { return true; }
         if (await testReady) {
           restart ||= randomId();
           await raceRequest('christmasRaceRestart', {restart});
+          attempt = null;
         }
         entryForm.reset();
         registrationSaved = false;
