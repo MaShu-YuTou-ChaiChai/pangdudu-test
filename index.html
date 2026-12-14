@@ -2520,6 +2520,18 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   color: #fff8e9; font: inherit; cursor: pointer;
 }
 </style>
+<style>
+#christmasPrizeFull { margin: 4px auto 10px; padding: 0 9px; text-align: center; color: #77384b; font: 650 12px/1.45 system-ui,sans-serif; }
+.snow-story-copy .snow-prize-full, .snow-story-copy .snow-prize-receipt {
+  margin-top: 10px; padding: 9px; border: 1px solid #d7bc8d; border-radius: 8px; background: #fff2d7;
+}
+.snow-prize-receipt strong {
+  display: block; margin: 6px auto; padding: 5px 8px; width: fit-content;
+  border-radius: 5px; background: #813548; color: #fff9e9; font: 700 19px/1.4 monospace;
+  letter-spacing: .08em; user-select: all;
+}
+.snow-story-copy .snow-prize-receipt p + p { margin-top: 5px; }
+</style>
 </head>
 <body>
   
@@ -2590,6 +2602,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     </span>
   </div>
 </aside>
+        <p id="christmasPrizeFull" hidden>🎁 前 10 名通關禮物已額滿・競速榜 12/24 上午 11:00 結算</p>
       </div>
     </div>
 
@@ -6422,9 +6435,9 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   <form id="shibaFeedbackForm" novalidate>
     <label class="sf-label" for="sfKind">意見類型 *</label>
     <select id="sfKind" name="sfKind" required>
-      <option value="網站操作問題">網站操作問題</option><option value="餐點建議">餐點建議</option><option value="功能建議">功能建議</option><option value="外觀主題建議">外觀主題建議</option><option value="其他">其他</option>
+      <option value="網站操作問題">網站操作問題</option><option value="餐點建議">餐點建議</option><option value="功能建議">功能建議</option><option value="外觀主題建議">外觀主題建議</option><option value="遊戲領獎">遊戲領獎</option><option value="其他">其他</option>
     </select>
-    <label class="sf-label" for="sfMessage">意見內容 *</label>
+    <label class="sf-label" id="sfMessageLabel" for="sfMessage">意見內容 *</label>
     <textarea id="sfMessage" minlength="5" maxlength="1500" placeholder="請詳細描述你的問題、意見或建議……" required></textarea>
     <p id="sfCount" class="sf-count">0 / 1500 字</p>
     <label class="sf-anon"><input type="checkbox" id="sfAnonymous"> 匿名提供意見</label>
@@ -6447,11 +6460,23 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     <p>感謝您的寶貴意見，我們已收到您的回饋，將作為後續改善的參考。</p>
     <button type="button" class="sf-action" id="sfDone">完成</button>
   </div>
+  <form id="christmasRacePrivacy" class="sf-success" hidden>
+    <h3>想怎麼顯示在排行榜上？</h3>
+    <p>預設顯示「神秘送件員」。真實姓名與部門供主辦方核對，匿名也有資格領獎。</p>
+    <label class="sf-label" for="christmasRaceAlias">榜上暱稱</label>
+    <input id="christmasRaceAlias" name="raceAlias" maxlength="20" placeholder="例如 雪夜企鵝">
+    <label class="sf-anon"><input type="checkbox" name="raceDept"> 公開顯示部門</label>
+    <div class="sf-actions"><button class="sf-action" type="submit" value="alias">用暱稱上榜</button>
+    <button class="sf-clear" type="submit" value="anon">匿名上榜</button></div>
+    <p role="status"></p>
+  </form>
 </section>
+<!-- 將獨立意見回饋 Apps Script 的 /exec 網址填入 content。 -->
+<meta name="christmas-feedback-api" content="">
 <script id="shiba-feedback-js">
 (function(){'use strict';
   // 意見回饋獨立 Apps Script，不與正式點餐訂單 API 混用。
-  const FEEDBACK_API_URL = '';
+  const FEEDBACK_API_URL = document.querySelector('meta[name="christmas-feedback-api"]').content.trim();
   const openBtn=document.getElementById('shibaFeedbackOpen');
   const modal=document.getElementById('shibaFeedbackModal');
   const back=document.getElementById('shibaFeedbackBackdrop');
@@ -6466,28 +6491,69 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   const success=document.getElementById('sfSuccess');
   const doneBtn=document.getElementById('sfDone');
   const messageInput=document.getElementById('sfMessage');
-  let lastFocus=null, sending=false;
+  const kindInput=document.getElementById('sfKind');
+  const nameInput=document.getElementById('sfName');
+  const deptInput=document.getElementById('sfDept');
+  const successCopy=success.querySelector('p');
+  const normalSuccess=successCopy.textContent;
+  const normalPlaceholder=messageInput.placeholder;
+  const racePrivacy=document.getElementById('christmasRacePrivacy');
+  const messageLabel=document.getElementById('sfMessageLabel');
+  let lastFocus=null, sending=false, raceMode=false, issuedCode='';
+  document.addEventListener('christmas-open-race-feedback', ({detail}) => {
+    raceMode=true;
+    issuedCode=detail.code || '';
+    openModal();
+  });
+  function syncCategory(){
+    const prize=raceMode || kindInput.value==='遊戲領獎';
+    kindInput.disabled=raceMode;
+    messageLabel.textContent=raceMode?'通關獎序號（有獲獎再填）':'意見內容 *';
+    if(raceMode) messageInput.value=issuedCode;
+    if(prize) anonymous.checked=false;
+    anonymous.disabled=prize;
+    nameInput.required=deptInput.required=prize;
+    messageInput.placeholder=prize?'請只填得獎序號，例如 ELF03':normalPlaceholder;
+    syncIdentity();
+  }
   function syncIdentity(){identity.hidden=anonymous.checked;identity.style.display=anonymous.checked?'none':'';}
-  function resetForm(){form.reset();anonymous.checked=false;status.textContent='';count.textContent='0 / 1500 字';syncIdentity();success.hidden=true;form.hidden=false;submit.disabled=false;submit.textContent='送出意見';}
-  function openModal(){lastFocus=document.activeElement;resetForm();back.hidden=false;modal.hidden=false;document.body.style.overflow='hidden';closeBtn.focus();}
-  function closeModal(){if(sending)return;modal.hidden=true;back.hidden=true;document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+  function resetForm(){form.reset();anonymous.checked=false;status.textContent='';count.textContent='0 / 1500 字';syncCategory();racePrivacy.hidden=true;racePrivacy.reset();racePrivacy.querySelector('[role="status"]').textContent='';success.hidden=true;form.hidden=false;submit.disabled=false;submit.textContent='送出意見';}
+  function openModal(){lastFocus=document.activeElement;resetForm();if(raceMode){kindInput.value='遊戲領獎';syncCategory();}back.hidden=false;modal.hidden=false;document.body.style.overflow='hidden';closeBtn.focus();}
+  function closeModal(){if(sending)return;modal.hidden=true;back.hidden=true;document.body.style.overflow='';raceMode=false;issuedCode='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
   openBtn.addEventListener('click',openModal);closeBtn.addEventListener('click',closeModal);back.addEventListener('click',closeModal);
   anonymous.addEventListener('change',syncIdentity);
+  kindInput.addEventListener('change',syncCategory);
   messageInput.addEventListener('input',function(){count.textContent=messageInput.value.length+' / 1500 字';});
-  clearBtn.addEventListener('click',resetForm);doneBtn.addEventListener('click',closeModal);
+  clearBtn.addEventListener('click',()=>{resetForm();if(raceMode){kindInput.value='遊戲領獎';syncCategory();}});doneBtn.addEventListener('click',closeModal);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeModal();});
   form.addEventListener('submit',async function(e){e.preventDefault();if(sending)return;
     const message=document.getElementById('sfMessage').value.trim();
-    if(message.length<5){status.textContent='請至少填寫 5 個字的意見內容。';return;}
+    if(!raceMode && message.length<5){status.textContent='請至少填寫 5 個字的意見內容。';return;}
     if(message.length>1500){status.textContent='意見內容請勿超過 1500 字。';return;}
-    if(!FEEDBACK_API_URL){status.textContent='目前為介面預覽模式，尚未連接獨立意見箱後端，沒有送出任何資料。';return;}
-    const kind=document.getElementById('sfKind').value;
+    if(!FEEDBACK_API_URL && !raceMode){status.textContent='目前為介面預覽模式，尚未連接獨立意見箱後端，沒有送出任何資料。';return;}
+    const kind=kindInput.value;
+    if(kind==='遊戲領獎' || raceMode){
+      if((!raceMode || message) && !/^[A-Z]{3}(0[1-9]|10)$/i.test(message)){status.textContent='請在意見內容填入完整的得獎序號。';return;}
+      if(!nameInput.value.trim()||!deptInput.value){status.textContent='請填寫姓名並選擇部門。';return;}
+    }
     const data={action:'submitFeedback',kind,message,anonymous:anonymous.checked,
       name:anonymous.checked?'':document.getElementById('sfName').value.trim(),
       department:anonymous.checked?'':document.getElementById('sfDept').value,
       website:form.elements.sfWebsite.value};
     sending=true;submit.disabled=true;submit.textContent='正在送出…';status.textContent='';
     try{
+      if(raceMode){
+        await new Promise((resolve,reject)=>document.dispatchEvent(new CustomEvent('christmas-race-register',{
+          detail:{fields:{name:data.name,department:data.department,code:message},resolve,reject}
+        })));
+        form.hidden=true;success.hidden=false;
+        successCopy.textContent=!FEEDBACK_API_URL?'預覽：表單未送出，未儲存姓名或部門。':message?'競速成績與通關獎領獎資料已登記。':'競速成績已登記。';
+        success.querySelector('h3').textContent='競速登記成功';
+        racePrivacy.hidden=false;
+        racePrivacy.querySelector('input').focus();
+        return;
+      }
+      success.querySelector('h3').textContent='意見已成功送出';
       const controller=new AbortController(); const timeout=setTimeout(()=>controller.abort(),16000);
       let result;
       try{const response=await fetch(FEEDBACK_API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),signal:controller.signal});
@@ -6495,6 +6561,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
         result=await response.json();
       }finally{clearTimeout(timeout);}
       if(!result||result.status!=='success')throw new Error(result&&result.message||'伺服器未確認寫入');
+      successCopy.textContent=kind==='遊戲領獎'?'領獎登記已收到。發放時間為 12/24（四）中午 12:00。':normalSuccess;
       form.hidden=true;success.hidden=false;doneBtn.focus();
     }catch(err){status.textContent='送出未確認成功，請先不要重複送出。原因：'+(err.name==='AbortError'?'連線逾時':String(err.message||err));}
     finally{sending=false;submit.disabled=false;submit.textContent='送出意見';}
@@ -6881,6 +6948,9 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
         : document.querySelector('#christmasEggHint img').cloneNode(true);
       if (!artId) art.className = 'snow-story-penguin-art';
       message.replaceChildren(art, copy);
+      document.dispatchEvent(new CustomEvent('snow-post-card-ready', {
+        detail: { index, begin: Boolean(begin), copy }
+      }));
       if (begin) message.querySelector('.snow-story-start').focus({ preventScroll: true });
     }
     dismiss.hidden = false;
@@ -6888,6 +6958,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     else reveal = setTimeout(show, chapter.mode === 'santa' ? 2250 : 400);
   });
 
+  document.addEventListener('snow-story-suspend', () => close(false));
   scene.addEventListener('click', event => { if (event.target === scene) close(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !scene.hidden) close(); });
 })();
@@ -6960,7 +7031,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   ];
   const chapterIds = ['penguinGameTrigger', 'christmasGift', 'christmasBell', 'christmasCatTrail', 'christmasSleighTrigger'];
   const chapterButtons = chapterIds.map(id => document.getElementById(id));
-  const progressKey = 'v71-snow-post-parcel-progress';
+  const progressKey = 'v71-snow-post-race-2026-progress';
   let progress = 0;
   try {
     const saved = Number(sessionStorage.getItem(progressKey));
@@ -7060,10 +7131,12 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     state = 'ended';
     keys.clear();
     if (won) {
+      document.dispatchEvent(new CustomEvent('snow-post-timer-win', {detail:{level}}));
       progress = Math.max(progress, level + 1);
       try { sessionStorage.setItem(progressKey, String(progress)); } catch {}
       openingStory = true;
       dialog.close();
+      if (level === levels.length - 1) document.dispatchEvent(new Event('snow-post-final-win'));
       showChapter(level, currentControl);
       return;
     }
@@ -7381,6 +7454,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   function launch() {
     if (state === 'ended') prepare();
     if (state !== 'ready') return;
+    document.dispatchEvent(new CustomEvent('snow-post-timer-start', {detail:{level}}));
     state = 'playing';
     ball = serve();
     start.hidden = true;
@@ -7398,6 +7472,13 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   penguin.addEventListener('load', () => {
     if (dialog.open && state === 'ready') draw();
   });
+  document.addEventListener('snow-post-restart-run', () => {
+    if (dialog.open || progress !== levels.length) return;
+    progress = 0;
+    try { sessionStorage.setItem(progressKey, '0'); } catch {}
+    showChapter(0, trigger, () => openRound(0, trigger));
+  });
+
   function openRound(index, control) {
     if (dialog.open || index !== progress) return;
     currentControl = control;
@@ -7454,6 +7535,295 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     if (!openingStory) currentControl.focus({ preventScroll: true });
     openingStory = false;
   });
+})();
+
+</script>
+<dialog id="christmasLeaderboard" aria-labelledby="christmasLeaderboardTitle">
+  <button type="button" data-close class="snow-story-start">關閉</button>
+  <h2 id="christmasLeaderboardTitle">雪夜郵局榮譽榜</h2>
+  <p role="status"></p>
+  <h3>競速前五名</h3><ol id="christmasFastestRanks"></ol>
+  <h3>通關前十名</h3><ol id="christmasRegularRanks"></ol>
+</dialog>
+<style>
+#christmasLeaderboard { width:min(87vw,460px); max-height:82dvh; overflow:auto; border:1px solid #d4b67a;
+  border-radius:15px; background:#fff8eb; color:#28465e; padding:18px; }
+#christmasLeaderboard::backdrop { background:#1e36538c; }
+#christmasLeaderboard h2 { color:#813548; margin:0 0 8px; }
+#christmasLeaderboard [data-close] { float:right; margin:0 0 6px 8px; min-height:38px; }
+#christmasLeaderboard li { padding:4px; }
+#christmasRacePrivacy[hidden] { display:none; }
+</style>
+<script id="christmas-prize-script">
+(() => {
+  const apiUrl = document.querySelector('meta[name="christmas-feedback-api"]').content.trim();
+  const notice = document.getElementById('christmasPrizeFull');
+  const scene = document.getElementById('christmasSleighScene');
+  const playerKey = 'christmas-race-2026-player';
+  let receipt, issuing, full = false;
+  const board = document.getElementById('christmasLeaderboard');
+  const privacy = document.getElementById('christmasRacePrivacy');
+  let pending = Promise.resolve(), attempt, boardRequest = 0;
+
+  function randomId() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  function playerId() {
+    let saved = localStorage.getItem(playerKey);
+    if (!saved) {
+      saved = randomId();
+      localStorage.setItem(playerKey, saved);
+    }
+    return saved;
+  }
+
+  async function raceRequest(action, fields = {}) {
+    if (!apiUrl) throw new Error('尚未連接競速榜後端，目前為畫面預覽。');
+    const response = await fetch(apiUrl, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify({action, ...fields, player:playerId()}), signal:AbortSignal.timeout(16000)
+    });
+    const result = await response.json();
+    if (!response.ok || result.status !== 'success') throw new Error(result.message || '伺服器尚未確認');
+    return result;
+  }
+
+  function queueRace(action, fields) {
+    if (!apiUrl) return;
+    pending = pending.catch(() => {}).then(() => raceRequest(action, fields));
+    pending.catch(() => {});
+  }
+
+  document.addEventListener('snow-post-timer-start', ({detail}) => {
+    if (!apiUrl) return;
+    attempt = {level:detail.level, attempt:randomId()};
+    queueRace('christmasRaceStart', attempt);
+  });
+  document.addEventListener('snow-post-timer-win', ({detail}) => {
+    if (!attempt || attempt.level !== detail.level) return;
+    queueRace('christmasRaceWin', attempt);
+    attempt = null;
+  });
+
+  function duration(ms) {
+    const seconds = Math.floor(ms / 1000);
+    return Math.floor(seconds / 60) + ' 分 ' + String(seconds % 60).padStart(2, '0') + ' 秒';
+  }
+
+  async function standings() {
+    await pending;
+    return raceRequest('christmasStandings');
+  }
+
+  function fillBoard(list, entries, showTime) {
+    list.replaceChildren();
+    if (!entries.length) {
+      addLine(list, 'li', '等候第一筆成績');
+      return;
+    }
+    for (const entry of entries) {
+      const item = addLine(list, 'li', entry.name + (entry.department ? '・' + entry.department : ''));
+      item.value = entry.rank;
+      if (showTime) addLine(item, 'strong', ' ' + duration(entry.totalMs));
+    }
+  }
+
+  async function updateBoard() {
+    const request = ++boardRequest;
+    const status = board.querySelector('[role="status"]');
+    if (!apiUrl) {
+      status.textContent = '預覽資料・正式成績將在連線後顯示';
+      fillBoard(board.querySelector('#christmasRegularRanks'), [{rank:1,name:'神秘送件員',department:''}], false);
+      fillBoard(board.querySelector('#christmasFastestRanks'), [{rank:1,name:'雪夜企鵝',department:'',totalMs:487000}], true);
+      return;
+    }
+    try {
+      const result = await standings();
+      if (request !== boardRequest || !board.open) return;
+      status.textContent = result.closed ? '競速榜已結算' : '暫定成績・12/24 上午 11:00 結算';
+      fillBoard(board.querySelector('#christmasRegularRanks'), result.regular, false);
+      fillBoard(board.querySelector('#christmasFastestRanks'), result.fastest, true);
+    } catch (error) {
+      if (request === boardRequest && board.open) status.textContent = error.message;
+    }
+  }
+
+  function openBoard() {
+    board.showModal();
+    board.querySelector('[role="status"]').textContent = '正在更新排行…';
+    updateBoard();
+  }
+  board.querySelector('[data-close]').onclick = () => board.close();
+  setInterval(() => { if (board.open && !document.hidden) updateBoard(); }, 20000);
+
+  function showRegistration(code) {
+    document.dispatchEvent(new CustomEvent('snow-story-suspend'));
+    document.dispatchEvent(new CustomEvent('christmas-open-race-feedback', {detail:{code}}));
+  }
+
+  document.addEventListener('christmas-race-register', async ({detail}) => {
+    try {
+      if (apiUrl) await raceRequest('christmasRaceRegister', detail.fields);
+      detail.resolve();
+    } catch (error) { detail.reject(error); }
+  });
+
+  privacy.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (privacy.dataset.saving) return;
+    const status = privacy.querySelector('[role="status"]');
+    const anonymous = event.submitter?.value === 'anon';
+    const alias = anonymous ? '' : privacy.elements.raceAlias.value.trim();
+    if (!anonymous && !alias) { status.textContent = '請輸入暱稱，或選擇匿名上榜。'; return; }
+    privacy.dataset.saving = '1';
+    try {
+      if (apiUrl) await raceRequest('christmasRacePrivacy', {alias, showDepartment: privacy.elements.raceDept.checked});
+      status.textContent = !apiUrl ? '預覽：未公開任何資料。' : anonymous ? '已設定為匿名上榜。' : '已更新榜上名稱。';
+    } catch (error) { status.textContent = error.message; }
+    finally { delete privacy.dataset.saving; }
+  });
+
+
+  function updateFull(value) {
+    if (value === true) full = true;
+    notice.hidden = !full;
+    const storyNotice = scene.querySelector('.snow-prize-full');
+    if (storyNotice) storyNotice.hidden = !full;
+  }
+
+  async function refresh() {
+    updateFull(full);
+    if (!apiUrl || full) return;
+    try {
+      const url = new URL(apiUrl);
+      url.searchParams.set('action', 'christmasPrizeStatus');
+      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000)});
+      const result = await response.json();
+      if (result.status === 'success') updateFull(result.full);
+    } catch {}
+  }
+
+  async function issue() {
+    if (!apiUrl) return {unconnected:true};
+    if (receipt) return receipt;
+    if (issuing) return issuing;
+    issuing = (async () => {
+      await pending;
+      const player = playerId();
+      const response = await fetch(apiUrl, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'},
+        body:JSON.stringify({action:'issueChristmasPrize', player}), signal:AbortSignal.timeout(16000)
+      });
+      const result = await response.json();
+      if (!response.ok || result.status !== 'success' || (!result.code && !result.full && !result.closed)) throw new Error('發號未確認');
+      receipt = result;
+      updateFull(result.full);
+      return result;
+    })();
+    try { return await issuing; } finally { issuing = null; }
+  }
+
+  function addLine(parent, tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    parent.append(node);
+    return node;
+  }
+
+  document.addEventListener('snow-post-card-ready', ({detail}) => {
+    const {index, progress, begin, copy} = detail;
+    if (index === 0 && progress >= 5 && !begin) {
+      const ranks = addLine(copy, 'button', '查看榮譽榜');
+      ranks.type = 'button';
+      ranks.className = 'snow-story-start';
+      ranks.onclick = openBoard;
+    }
+    if (index === 0) {
+      const line = addLine(copy, 'p', '🎁 前 10 名通關禮物已額滿。競速榜將於 12/24 上午 11:00 結算。');
+      line.className = 'snow-prize-full';
+      line.hidden = !full;
+      refresh();
+      return;
+    }
+    if (index !== 4 || begin) return;
+    const section = document.createElement('section');
+    section.className = 'snow-prize-receipt';
+    section.setAttribute('aria-live', 'polite');
+    copy.append(section);
+
+    async function showReceipt() {
+      section.replaceChildren();
+      addLine(section, 'p', '正在確認神秘禮物名額…');
+      try {
+        const result = await issue();
+        section.replaceChildren();
+        if (result.unconnected) {
+          addLine(section, 'p', '禮物活動尚未連線，目前沒有發放序號。');
+        } else if (result.code) {
+          addLine(section, 'h3', '恭喜你第 ' + result.rank + ' 名通關，獲得神秘小禮物！');
+          addLine(section, 'strong', result.code);
+          addLine(section, 'p', '請先截圖保存序號。到「意見回饋」選「遊戲領獎」，在意見內容填上序號，再填姓名與部門。');
+          addLine(section, 'p', '禮物發放：12/24（四）中午 12:00');
+          addLine(section, 'p', '噓！這份神秘禮物先留在你的小祕密裡，讓同事也能自己發現。🤫');
+        } else if (result.closed && !result.full) {
+          addLine(section, 'p', '通關獎已結算。');
+        } else {
+          addLine(section, 'h3', '恭喜完成雪夜郵局的任務！');
+          addLine(section, 'p', '前 10 名通關禮物已額滿。');
+        }
+      } catch {
+        section.replaceChildren();
+        addLine(section, 'p', '目前無法確認名次，請再試一次。');
+        const retry = addLine(section, 'button', '重新確認');
+        retry.type = 'button';
+        retry.className = 'snow-story-start';
+        retry.onclick = showReceipt;
+      }
+    }
+    showReceipt();
+    const race = document.createElement('section');
+    race.className = 'snow-prize-receipt';
+    copy.append(race);
+    addLine(race, 'h3', '雪夜郵局競速榜');
+    const status = addLine(race, 'p', '正在確認五關用時…');
+    status.setAttribute('role', 'status');
+    const register = addLine(race, 'button', '登記競速成績');
+    register.type = 'button';
+    register.className = 'snow-story-start';
+    register.disabled = Boolean(apiUrl);
+    register.onclick = () => showRegistration(receipt?.code);
+    const ranks = addLine(race, 'button', '查看榮譽榜');
+    ranks.type = 'button';
+    ranks.className = 'snow-story-start';
+    ranks.onclick = openBoard;
+    const replay = addLine(race, 'button', '再挑戰五關');
+    replay.type = 'button';
+    replay.className = 'snow-story-start';
+    replay.hidden = Boolean(apiUrl);
+    let restart;
+    replay.onclick = async () => {
+      replay.disabled = true;
+      try {
+        if (apiUrl) {
+          restart ||= randomId();
+          await raceRequest('christmasRaceRestart', {restart});
+        }
+        document.dispatchEvent(new Event('snow-post-restart-run'));
+      } catch (error) {
+        status.textContent = error.message;
+        replay.disabled = false;
+      }
+    };
+    standings().then(result => {
+      replay.hidden = result.closed;
+      status.textContent = '五關用時 ' + duration(result.totalMs) + '・' +
+        (result.registered ? '已登記第 ' + result.rank + ' 名' : '登記後預估第 ' + result.rank + ' 名') +
+        (result.closed ? '・已結算' : '・暫定（同姓名與部門採最快一筆）');
+      register.disabled = result.closed && !result.registered;
+    }).catch(error => { status.textContent = error.message; });
+  });
+  document.addEventListener('snow-post-final-win', () => { issue().catch(() => {}); });
 })();
 
 </script>
