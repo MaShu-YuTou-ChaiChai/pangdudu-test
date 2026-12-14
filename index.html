@@ -2522,7 +2522,9 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   width: 48px; height: 48px; padding: 0; border: 1px solid #e5bc83; border-radius: 50%;
   background: #803b4e; color: #fff8e9; font: 600 29px/1 system-ui,sans-serif; cursor: pointer;
 }
-#snowStoryFinalClose[hidden], #christmasSleighScene.snow-story-finale #snowStoryDismissHint { display: none; }
+#snowStoryFinalClose[hidden], #christmasSleighScene.snow-story-finale #snowStoryDismissHint,
+.snow-hours-warning[hidden], .snow-hours-warning button[hidden] { display: none; }
+.snow-story-copy .snow-hours-warning { border: 1px solid #c99c70; }
 .snow-story-copy .snow-hours-note {
   margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #fff1d7;
   color: #743745; font-size: .91em; white-space: pre-line;
@@ -6841,10 +6843,9 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   const local = new Date(timestamp + 8 * 60 * 60 * 1000);
   const minute = local.getUTCHours() * 60 + local.getUTCMinutes();
   const weekday = local.getUTCDay();
-  if (minute < 5) return true; // The previous evening's session runs until 00:05.
   if (weekday === 0 || weekday === 6) return minute >= 480;
-  return (minute >= 600 && minute < 625) ||
-    (minute >= 720 && minute < 785) || minute >= 1020;
+  return (minute >= 600 && minute < 620) ||
+    (minute >= 720 && minute < 780) || minute >= 1020;
 }
 </script>
 <script id="christmas-sleigh-scene-script">
@@ -6935,23 +6936,43 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
         const hours = document.createElement('p');
         hours.className = 'snow-hours-note';
         hours.setAttribute('role', 'status');
-        const showHours = () => {
+        hours.textContent = '遊玩時間（台灣時間）\n平日 10:00–10:20、12:00–13:00、17:00–24:00\n週六日 08:00–24:00';
+        const warning = document.createElement('div');
+        warning.className = 'snow-hours-note snow-hours-warning';
+        warning.hidden = true;
+        warning.tabIndex = -1;
+        const warningText = document.createElement('p');
+        warningText.setAttribute('role', 'alert');
+        const confirm = document.createElement('button');
+        confirm.type = 'button';
+        confirm.className = 'snow-story-start';
+        confirm.textContent = '仍要開始';
+        warning.append(warningText, confirm);
+
+        function showWarning(text, allowPlay) {
+          warning.hidden = false;
+          confirm.hidden = !allowPlay;
+          warningText.textContent = text;
+          (allowPlay ? confirm : warning).focus({preventScroll:true});
+          warning.scrollIntoView({block:'nearest'});
+        }
+
+        function startChallenge(confirmed) {
           const now = Date.now();
-          const open = snowGameIsOpen(now);
-          let status = open ? '開放中。到關閉時間會停止本關，已完成的關卡會保留。' : '目前未開放，請在開放時段回來。';
-          if (open && !snowGameIsOpen(now + 5 * 60 * 1000)) {
-            status = '本時段即將結束。時間到會停止本關，下次開放可以再挑戰。';
+          if (!snowGameIsOpen(now)) {
+            showWarning('目前是非遊玩時段，請在上方開放時間再來。', false);
+            return;
           }
-          hours.textContent = '遊玩時間（台灣時間）\n平日 10:00–10:25、12:00–13:05、17:00–隔日 00:05\n週六日 08:00–隔日 00:05\n' + status;
-          return open;
-        };
-        showHours();
-        challenge.addEventListener('click', () => {
-          if (!showHours()) return;
+          if (!confirmed && !snowGameIsOpen(now + 3 * 60 * 1000)) {
+            showWarning('這個時段剩不到或剛好 3 分鐘。時間到會停止本關，已通過的關卡會保留。', true);
+            return;
+          }
           close(false);
           begin();
-        });
-        copy.append(challenge, hours);
+        }
+        challenge.addEventListener('click', () => startChallenge(false));
+        confirm.addEventListener('click', () => startChallenge(true));
+        copy.append(challenge, hours, warning);
       } else {
         addText(copy, 'h2', chapter.title);
         addText(copy, 'p', chapter.detail);
@@ -7690,7 +7711,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   let receipt, issuing, full = false;
   const board = document.getElementById('christmasLeaderboard');
   const privacy = document.getElementById('christmasRacePrivacy');
-  let pending = Promise.resolve(), attempt, boardRequest = 0;
+  let pending = Promise.resolve(), attempt, boardRequest = 0, boardLoading = false;
 
   function randomId() {
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -7757,6 +7778,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   }
 
   async function updateBoard() {
+    if (boardLoading) return;
     const request = ++boardRequest;
     const status = board.querySelector('[role="status"]');
     if (!apiUrl) {
@@ -7765,6 +7787,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
       board.querySelector('#christmasFastestRanks').replaceChildren();
       return;
     }
+    boardLoading = true;
     try {
       const result = await standings();
       if (request !== boardRequest || !board.open) return;
@@ -7773,6 +7796,8 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
       fillBoard(board.querySelector('#christmasFastestRanks'), result.fastest, true);
     } catch (error) {
       if (request === boardRequest && board.open) status.textContent = error.message;
+    } finally {
+      boardLoading = false;
     }
   }
 
@@ -7782,7 +7807,7 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
     updateBoard();
   }
   board.querySelector('[data-close]').onclick = () => board.close();
-  setInterval(() => { if (board.open && !document.hidden) updateBoard(); }, 20000);
+  setInterval(() => { if (board.open && !document.hidden) updateBoard(); }, 30000);
 
   const entry = document.getElementById('christmasRaceEntry');
   const entryForm = document.getElementById('christmasRaceEntryForm');
