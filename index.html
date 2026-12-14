@@ -7625,7 +7625,9 @@ function snowGameIsOpen() { return true; }
     if (state === 'ended') prepare();
     if (state !== 'ready') return;
     if (!roundStarted) {
+      const originalLabel = start.textContent;
       start.disabled = true;
+      start.textContent = '正在連線計時…';
       try {
         await confirmWithBackend('snow-post-confirm-start', level);
         if (!dialog.open || state !== 'ready') return;
@@ -7635,6 +7637,7 @@ function snowGameIsOpen() { return true; }
         return;
       } finally {
         start.disabled = false;
+        start.textContent = originalLabel;
       }
     }
     state = 'playing';
@@ -7857,7 +7860,7 @@ function snowGameIsOpen() { return true; }
       savedToast.textContent = '';
     }, 4000);
   }
-  let attempt, boardRequest = 0, boardLoading = false;
+  let attempt, confirmedProgress, boardRequest = 0, boardLoading = false;
 
   function randomId() {
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -7891,6 +7894,7 @@ function snowGameIsOpen() { return true; }
         if (capability.progressSync !== true) throw new Error('請先更新意見箱部署，才能繼續同步測試進度。');
         detail.resolve(await operation(detail.level));
       } catch (error) {
+        confirmedProgress = undefined;
         detail.reject(error);
       }
     });
@@ -7898,8 +7902,11 @@ function snowGameIsOpen() { return true; }
 
   document.addEventListener('snow-post-reset-attempt', () => { attempt = null; });
   listenForGameRequest('snow-post-confirm-progress', async () => {
-    const result = await raceRequest('christmasQuickProgress');
-    return result.progress;
+    if (confirmedProgress === undefined) {
+      const result = await raceRequest('christmasQuickProgress');
+      confirmedProgress = result.progress;
+    }
+    return confirmedProgress;
   });
   listenForGameRequest('snow-post-confirm-start', async level => {
     if (!attempt || attempt.level !== level) attempt = {level, attempt:randomId()};
@@ -7908,6 +7915,7 @@ function snowGameIsOpen() { return true; }
   listenForGameRequest('snow-post-confirm-win', async level => {
     if (!attempt || attempt.level !== level) throw new Error('找不到這一關的發球紀錄，請關閉再重開本關。');
     await raceRequest('christmasRaceWin', attempt);
+    confirmedProgress = level + 1;
     attempt = null;
   });
 
@@ -8209,7 +8217,9 @@ function snowGameIsOpen() { return true; }
       try {
         if (await testReady) {
           restart ||= randomId();
+          confirmedProgress = undefined;
           await raceRequest('christmasRaceRestart', {restart});
+          confirmedProgress = 0;
           attempt = null;
         }
         entryForm.reset();
