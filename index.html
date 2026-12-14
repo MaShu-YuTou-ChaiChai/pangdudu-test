@@ -2612,12 +2612,13 @@ body :is(.christmas-bell-greeting,#christmasPawNote,#christmasGiftCard) { visibi
   <label>測試組別 <select id="christmasBatchGroup" aria-label="切換測試組別"></select></label>
 </div>
 <script id="christmas-quick-test-group">
+const christmasTestMode = true;
 const christmasBatchGroup = (() => {
   const field = document.getElementById('christmasBatchGroup');
   const url = new URL(location.href);
   const requested = Number(url.searchParams.get('xmasTestGroup'));
-  const current = Number.isInteger(requested) && requested >= 1 && requested <= 10 ? requested : 1;
-  for (let group = 1; group <= 10; group++) {
+  const current = Number.isInteger(requested) && requested >= 1 && requested <= 15 ? requested : 1;
+  for (let group = 1; group <= 15; group++) {
     const option = document.createElement('option');
     option.value = String(group);
     option.textContent = '第 ' + group + ' 組';
@@ -2699,7 +2700,7 @@ const christmasBatchGroup = (() => {
     </button>
   </div>
 </aside>
-        <p id="christmasPrizeFull" hidden>🎁 前 10 名通關禮物已額滿・競速榜 12/24 上午 11:00 結算</p>
+        <p id="christmasPrizeFull" hidden>🎁 前 15 名通關禮物已額滿</p>
       </div>
     </div>
 
@@ -6561,19 +6562,28 @@ const christmasBatchGroup = (() => {
 <!-- 將獨立意見回饋 Apps Script 的 /exec 網址填入 content。 -->
 <meta name="christmas-feedback-api" content="https://script.google.com/macros/s/AKfycbyOa1ZoRoqgDOx01rjInrflz0xLKWH6s7_f4pK8c91hyLdpiHho0ey6Lq0vpPKhAWIDqQ/exec">
 <script id="christmas-quick-connection">
-const christmasQuickCapabilities = (async () => {
-  const endpoint = document.querySelector('meta[name="christmas-feedback-api"]').content.trim();
-  if (!endpoint) return null;
-  const url = new URL(endpoint);
-  url.searchParams.set('action', 'christmasQuickTestStatus');
-  try {
-    const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000)});
-    const data = await response.json();
-    return response.ok && data.status === 'success' && data.mode === 'quick-test' ? data : null;
-  } catch {
-    return null;
-  }
-})();
+const christmasFeedbackEndpoint = document.querySelector('meta[name="christmas-feedback-api"]').content.trim();
+let christmasCapabilityPromise;
+function getChristmasCapabilities() {
+  if (christmasCapabilityPromise) return christmasCapabilityPromise;
+  christmasCapabilityPromise = (async () => {
+    if (!christmasFeedbackEndpoint) return null;
+    const url = new URL(christmasFeedbackEndpoint);
+    url.searchParams.set('action', christmasTestMode ? 'christmasQuickTestStatus' : 'christmasPrizeStatus');
+    try {
+      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000)});
+      const data = await response.json();
+      return response.ok && data.status === 'success' && (!christmasTestMode || data.mode === 'quick-test') ? data : null;
+    } catch {
+      return null;
+    }
+  })();
+  const pending = christmasCapabilityPromise;
+  pending.then(data => {
+    if (!data && christmasCapabilityPromise === pending) christmasCapabilityPromise = undefined;
+  });
+  return pending;
+}
 </script>
 <script id="shiba-feedback-js">
 (function(){'use strict';
@@ -6625,17 +6635,17 @@ const christmasQuickCapabilities = (async () => {
     if(!FEEDBACK_API_URL){status.textContent='目前為介面預覽模式，尚未連接獨立意見箱後端，沒有送出任何資料。';return;}
     const kind=kindInput.value;
     if(kind==='遊戲領獎'){
-      if(!/^[A-Z]{3}(0[1-9]|10)$/i.test(message)){status.textContent='請在意見內容填入完整的得獎序號。';return;}
+      if(!/^[A-Z]{3}(0[1-9]|1[0-5])$/i.test(message)){status.textContent='請在意見內容填入完整的得獎序號。';return;}
       if(!nameInput.value.trim()||!deptInput.value){status.textContent='請填寫姓名並選擇部門。';return;}
     }
-    const data={action:'submitFeedback',mode:'quick-test',kind,message,anonymous:anonymous.checked,
+    const data={action:'submitFeedback',mode:christmasTestMode?'quick-test':'',kind,message,anonymous:anonymous.checked,
       name:anonymous.checked?'':document.getElementById('sfName').value.trim(),
       department:anonymous.checked?'':document.getElementById('sfDept').value,
       website:form.elements.sfWebsite.value};
     sending=true;submit.disabled=true;submit.textContent='正在送出…';status.textContent='';
     try{
-      const capability = await christmasQuickCapabilities;
-      if (!capability || capability.testFeedback !== true) {
+      const capability = await getChristmasCapabilities();
+      if (christmasTestMode && (!capability || capability.testFeedback !== true)) {
         throw new Error('這個部署尚未啟用快測意見回饋，請更新後再試');
       }
       success.querySelector('h3').textContent='意見已成功送出';
@@ -6646,7 +6656,7 @@ const christmasQuickCapabilities = (async () => {
         result=await response.json();
       }finally{clearTimeout(timeout);}
       if(!result||result.status!=='success')throw new Error(result&&result.message||'伺服器未確認寫入');
-      successCopy.textContent=kind==='遊戲領獎'?'測試領獎登記已收到。':'已寫入快測意見回饋分頁。';
+      successCopy.textContent=kind==='遊戲領獎'?'測試領獎登記已收到。':christmasTestMode?'已寫入快測意見回饋分頁。':normalSuccess;
       form.hidden=true;success.hidden=false;doneBtn.focus();
     }catch(err){status.textContent='送出未確認成功，請先不要重複送出。原因：'+(err.name==='AbortError'?'連線逾時':String(err.message||err));}
     finally{sending=false;submit.disabled=false;submit.textContent='送出意見';}
@@ -7078,7 +7088,7 @@ function snowGameIsOpen() { return true; }
       <h2 id="penguinGameTitle">雪橇打禮物</h2>
       <button type="button" class="penguin-game-close" aria-label="關閉雪橇遊戲">×</button>
     </div>
-    <p id="penguinGameInstructions">測試版：左右移動企鵝反彈雪球，打掉兩個禮物盒即可過關。道具：↔ 加長、❄ 減速、✹ 爆爆雪球。</p>
+    <p id="penguinGameInstructions">左右移動企鵝反彈雪球，金框小圖示標出道具禮物。道具：↔ 加長、❄ 減速、✹ 爆爆雪球。清完禮物才有線索。</p>
     <p id="penguinGameStory"></p><div class="penguin-game-hud">
       <span id="penguinGameLevel">第 1 / 5 關</span>
       <span>目標 <span id="penguinGameCount">0</span>/2 盒</span>
@@ -7097,7 +7107,6 @@ function snowGameIsOpen() { return true; }
   </div>
 </dialog>
 <script id="penguin-game-script">
-
 (() => {
   const trigger = document.getElementById('penguinGameTrigger');
   const dialog = document.getElementById('penguinGame');
@@ -7127,7 +7136,9 @@ function snowGameIsOpen() { return true; }
   ];
   const chapterIds = ['penguinGameTrigger', 'christmasGift', 'christmasBell', 'christmasCatTrail', 'christmasSleighTrigger'];
   const chapterButtons = chapterIds.map(id => document.getElementById(id));
-  const progressKey = 'v71-snow-post-two-gifts-2026-progress-' + christmasBatchGroup;
+  const progressKey = christmasTestMode
+    ? 'v71-snow-post-two-gifts-2026-progress-' + christmasBatchGroup
+    : 'v71-snow-post-prize-2026-progress';
   let progress = 0;
   try {
     const saved = Number(sessionStorage.getItem(progressKey));
@@ -7135,7 +7146,7 @@ function snowGameIsOpen() { return true; }
   } catch {}
   let currentControl = trigger, openingStory = false;
   let guardian, shrinkUntil;
-  let nextHoursCheck = 0, roundStarted = false;
+  let nextHoursCheck = 0;
   const guardianHealth = 2;
   const skies = ['day', 'afternoon', 'sunset', 'twilight', 'night'];
   const prizeSymbols = {wide:'↔', slow:'❄', bomb:'✹', pierce:'◆', guardianSlow:'⏳'};
@@ -7169,7 +7180,7 @@ function snowGameIsOpen() { return true; }
   }
 
   function hud() {
-    count.textContent = Math.min(2, bricks.length - left);
+    count.textContent = christmasTestMode ? Math.min(2, bricks.length - left) : left;
     livesNode.textContent = lives;
     const effects = [];
     if (time < wideUntil) effects.push('雪橇加長 ' + Math.ceil(wideUntil - time) + ' 秒');
@@ -7187,8 +7198,6 @@ function snowGameIsOpen() { return true; }
 
   function prepare() {
     cancelAnimationFrame(frame);
-    roundStarted = false;
-    document.dispatchEvent(new Event('snow-post-reset-attempt'));
     time = 0;
     last = 0;
     steering.valueAsNumber = 500;
@@ -7199,9 +7208,9 @@ function snowGameIsOpen() { return true; }
     guardian = levels[level].boss ? {
       x: 160, hp: guardianHealth, nextThrow: 3.4, phase: 0, slowUntil: 0
     } : null;
-    story.textContent = guardian ? '打掉兩個禮物盒，即可查看最終通關賀卡。' : level === 3
-      ? '打掉兩個禮物盒，找回最後一片地址。◆ 貫穿雪球可穿過一個單層禮物盒。'
-      : '打掉兩個禮物盒，就能找回一片地址。';
+    story.textContent = guardian ? '先清禮物，再擊中雪人兩次。清空後會隨機掉落雪球或雪人減速道具，小心藍色冰彈！' : level === 3
+      ? '清完禮物盒就能找回最後一片地址。◆ 貫穿雪球可穿過一個單層禮物盒。'
+      : '一份禮物的地址被風吹散了。清完這關的禮物盒，就能找回一片地址。';
     bombReady = pierceReady = false;
     burst = null;
     prizes = [];
@@ -7233,32 +7242,10 @@ function snowGameIsOpen() { return true; }
     }));
   }
 
-  let awaitingWin = false;
-  function confirmWithBackend(action, index) {
-    return new Promise((resolve, reject) => {
-      document.dispatchEvent(new CustomEvent(action, {detail:{level:index, resolve, reject}}));
-    });
-  }
-
-  async function finish(won) {
+  function finish(won) {
     state = 'ended';
     keys.clear();
     if (won) {
-      awaitingWin = true;
-      start.hidden = false;
-      start.disabled = true;
-      start.textContent = '正在確認通關…';
-      try {
-        await confirmWithBackend('snow-post-confirm-win', level);
-      } catch (error) {
-        start.textContent = '重新同步本關';
-        effect.textContent = error.message;
-        start.focus({preventScroll:true});
-        return;
-      } finally {
-        start.disabled = false;
-      }
-      awaitingWin = false;
       progress = Math.max(progress, level + 1);
       try { sessionStorage.setItem(progressKey, String(progress)); } catch {}
       openingStory = true;
@@ -7269,7 +7256,7 @@ function snowGameIsOpen() { return true; }
     }
     result.querySelector('strong').textContent = '雪球用完了';
     result.querySelector('small').textContent = left
-      ? '還差 ' + Math.max(0, 2 - (bricks.length - left)) + ' 盒達成目標，再挑戰一次吧。'
+      ? '還剩 ' + left + ' 盒禮物，再挑戰一次吧。'
       : '雪人還守著禮物，再挑戰一次吧。';
     result.hidden = false;
     start.textContent = '重玩這一關';
@@ -7306,11 +7293,6 @@ function snowGameIsOpen() { return true; }
       ball.piercing = false;
       openGift(g);
       if (ball.explosive) detonate(g);
-      if (bricks.length - left >= 2) {
-        count.textContent = 2;
-        finish(true);
-        return;
-      }
       if (passThrough) return;
       if ((beforeY + radius <= g.y && ball.vy > 0) ||
           (beforeY - radius >= g.y + g.h && ball.vy < 0) || Math.abs(dy) >= Math.abs(dx)) {
@@ -7390,7 +7372,11 @@ function snowGameIsOpen() { return true; }
       }
     }
     hitBrick(beforeX, beforeY);
-    if (state !== 'playing') return;
+    if (christmasTestMode && bricks.length - left >= 2) {
+      count.textContent = 2;
+      finish(true);
+      return;
+    }
     const sledEdgeX = Math.max(sled - half, Math.min(sled + half, ball.x));
     const sledEdgeY = Math.max(sledY, Math.min(sledY + 8, ball.y));
     const sledDx = ball.x - sledEdgeX, sledDy = ball.y - sledEdgeY;
@@ -7609,14 +7595,12 @@ function snowGameIsOpen() { return true; }
     last = now;
     const steps = Math.max(1, Math.ceil(elapsed / .006));
     for (let step = 0; step < steps && state === 'playing'; step++) advance(elapsed / steps);
-    if (state === 'playing' || state === 'ready') hud();
+    hud();
     draw();
     if (state === 'playing') frame = requestAnimationFrame(render);
   }
 
-  async function launch() {
-    if (start.disabled) return;
-    if (awaitingWin) { await finish(true); return; }
+  function launch() {
     if (!snowGameIsOpen()) {
       effect.textContent = '目前尚未開放，請在開放時段回來。';
       return;
@@ -7624,22 +7608,6 @@ function snowGameIsOpen() { return true; }
     nextHoursCheck = 0;
     if (state === 'ended') prepare();
     if (state !== 'ready') return;
-    if (!roundStarted) {
-      const originalLabel = start.textContent;
-      start.disabled = true;
-      start.textContent = '正在連線計時…';
-      try {
-        await confirmWithBackend('snow-post-confirm-start', level);
-        if (!dialog.open || state !== 'ready') return;
-        roundStarted = true;
-      } catch (error) {
-        effect.textContent = error.message;
-        return;
-      } finally {
-        start.disabled = false;
-        start.textContent = originalLabel;
-      }
-    }
     state = 'playing';
     ball = serve();
     start.hidden = true;
@@ -7674,24 +7642,13 @@ function snowGameIsOpen() { return true; }
   }
 
   chapterButtons.forEach((control, index) => {
-    control.addEventListener('click', async event => {
+    control.addEventListener('click', event => {
       event.stopImmediatePropagation();
-      if (dialog.open || control.disabled) return;
-      control.disabled = true;
-      try {
-        const remote = await confirmWithBackend('snow-post-confirm-progress', index);
-        if (Number.isInteger(remote) && remote >= 0 && remote <= levels.length) {
-          progress = remote;
-          try { sessionStorage.setItem(progressKey, String(progress)); } catch {}
-        }
-        if (index === 0 && progress === levels.length) showChapter(levels.length - 1, control);
-        else if (index === 0 || index === progress) showChapter(progress, control, () => openRound(progress, control));
-        else showChapter(index, control);
-      } catch (error) {
-        window.alert(error.message);
-      } finally {
-        control.disabled = false;
-      }
+      if (dialog.open) return;
+      if (index === 0 && progress === levels.length) showChapter(levels.length - 1, control);
+      else if (christmasTestMode && index === 0) showChapter(progress, control, () => openRound(progress, control));
+      else if (index !== progress) showChapter(index, control);
+      else showChapter(index, control, () => openRound(index, control));
     }, true);
   });
   steering.addEventListener('input', () => {
@@ -7725,533 +7682,186 @@ function snowGameIsOpen() { return true; }
   });
   board.addEventListener('keyup', event => keys.delete(event.key));
   board.addEventListener('blur', () => keys.clear());
-  dialog.addEventListener('cancel', event => { if (start.disabled) event.preventDefault(); });
-  dialog.addEventListener('click', event => { if (event.target === dialog && !start.disabled) dialog.close(); });
-  dialog.querySelector('.penguin-game-close').addEventListener('click', () => {
-    if (!start.disabled) dialog.close();
-  });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.querySelector('.penguin-game-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
-    awaitingWin = false;
     cancelAnimationFrame(frame);
     keys.clear();
     if (!openingStory) currentControl.focus({ preventScroll: true });
     openingStory = false;
   });
 })();
-
 </script>
-<dialog id="christmasRaceEntry" aria-labelledby="christmasRaceEntryTitle">
-  <button type="button" data-close class="snow-story-start" aria-label="關閉競速登記">關閉</button>
-  <h2 id="christmasRaceEntryTitle">登記競速成績</h2>
-  <form id="christmasRaceEntryForm">
-    <p id="christmasRaceEntryHint">請填測試姓名與部門。榜上預設顯示「神秘送件員」。</p>
-    <label for="christmasRaceName">姓名</label>
-    <input id="christmasRaceName" name="raceName" required maxlength="60" autocomplete="name">
-    <label for="christmasRaceDepartment">部門</label>
-    <select id="christmasRaceDepartment" name="raceDepartment" required></select>
-    <div id="christmasEntryCode" hidden>通關獎序號 <strong></strong> 已帶入</div>
-    <button type="submit" class="snow-story-start">送出競速登記</button>
-    <p role="status"></p>
-  </form>
-  <p id="christmasRaceEntryResult" role="status" hidden></p>
-  <form id="christmasRacePrivacy" class="sf-success" hidden>
-    <h3>想怎麼顯示在排行榜上？</h3>
-    <p>匿名會顯示「神秘送件員」，領獎資格照常。</p>
-    <fieldset class="snow-privacy-options">
-      <legend>上榜方式</legend>
-      <label><input type="radio" name="raceVisibility" value="anon" checked>
-        <span><strong>匿名登錄榜單</strong><small class="race-visibility-note">僅榜單顯示用，姓名與部門已成功記錄於後台。</small></span>
-      </label>
-      <label><input type="radio" name="raceVisibility" value="alias">
-        <span><strong>使用暱稱登錄榜單</strong><small class="race-visibility-note">僅榜單顯示用，姓名與部門已成功記錄於後台。</small></span>
-      </label>
-    </fieldset>
-    <div id="snowRaceAliasFields" hidden>
-      <label for="christmasRaceAlias">榜上暱稱</label>
-      <input id="christmasRaceAlias" name="raceAlias" maxlength="20" placeholder="例如 雪夜企鵝">
-      <label class="snow-race-dept-option"><input type="checkbox" name="raceDept"> 公開顯示部門</label>
-    </div>
-    <div class="quick-privacy-actions">
-      <button class="snow-story-start" type="button" id="quickRaceBack">上一頁</button>
-      <button class="snow-story-start" type="submit">送出上榜設定</button>
-    </div>
+<dialog id="christmasPrizeEntry" aria-labelledby="christmasPrizeEntryTitle">
+  <button type="button" data-close class="snow-story-start" aria-label="關閉領獎登記">關閉</button>
+  <h2 id="christmasPrizeEntryTitle">登記通關獎</h2>
+  <form>
+    <p>領獎序號 <strong data-code></strong> 已帶入。</p>
+    <label for="christmasPrizeName">姓名</label>
+    <input id="christmasPrizeName" name="name" required maxlength="60" autocomplete="name">
+    <label for="christmasPrizeDepartment">部門</label>
+    <select id="christmasPrizeDepartment" name="department" required></select>
+    <button type="submit" class="snow-story-start">送出領獎登記</button>
     <p role="status"></p>
   </form>
 </dialog>
-<dialog id="christmasLeaderboard" aria-labelledby="christmasLeaderboardTitle">
-  <button type="button" data-close class="snow-story-start">關閉</button>
-  <h2 id="christmasLeaderboardTitle">雪夜郵局榮譽榜</h2>
-  <p id="christmasLeaderboardRules" class="snow-activity-rules"></p>
-  <p role="status"></p>
-  <h3>競速前五名</h3><ol id="christmasFastestRanks"></ol>
-  <h3>通關前十名</h3><ol id="christmasRegularRanks"></ol>
-</dialog>
+<div id="christmasPrizeToast" role="status" hidden></div>
 <style>
-#christmasLeaderboard, #christmasRaceEntry {
+#christmasPrizeEntry {
   position: fixed; inset: 0; margin: auto; box-sizing: border-box;
-  width:min(90vw,460px); max-height:82dvh; overflow:auto; border:1px solid #d4b67a;
-  border-radius:15px; background:#fff8eb; color:#28465e; padding:18px; }
-#christmasRaceEntry::backdrop, #christmasLeaderboard::backdrop { background:#1e36538c; }
-#christmasRaceEntry h2, #christmasLeaderboard h2 { color:#813548; margin:0 0 8px; }
-#christmasRaceEntry [data-close], #christmasLeaderboard [data-close] { float:right; margin:0 0 6px 8px; min-height:38px; }
-#christmasLeaderboard li { padding:4px; }
-#christmasLeaderboard ol { padding-inline-start: 1.6em; }
-#christmasRaceEntry label:not(.sf-anon) { display:block; margin-top: 8px; font-weight: 650; }
-#christmasRaceEntry input:not([type="checkbox"]), #christmasRaceEntry select {
-  width: 100%; min-height: 44px; box-sizing: border-box; padding: 6px 9px;
-  border: 1px solid #d4b67a; border-radius: 7px; font-size: 16px; color: #28465e;
+  width: min(90vw, 460px); max-height: 82dvh; overflow: auto;
+  border: 1px solid #d4b67a; border-radius: 15px; background: #fff8eb; color: #28465e; padding: 18px;
 }
-#christmasRaceEntry p { margin: 8px 0; }
-#christmasRaceEntry [hidden] { display:none !important; }
-#christmasRaceEntryResult {
-  padding: 10px 13px; margin: 8px 0 14px; border-radius: 8px;
-  background: #dfefe6; color: #204c37; border: 1px solid #76a487; font-weight: 700;
+#christmasPrizeEntry::backdrop { background: #1e36538c; }
+#christmasPrizeEntry h2 { margin: 0 0 8px; color: #813548; }
+#christmasPrizeEntry [data-close] { float: right; margin: 0 0 6px 8px; }
+#christmasPrizeEntry label { display: block; font-weight: 650; margin-top: 7px; }
+#christmasPrizeEntry input, #christmasPrizeEntry select {
+  width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid #d4b67a;
+  border-radius: 7px; padding: 6px 9px; font-size: 16px; color: #28465e;
 }
-#christmasRaceEntryResult[data-preview="true"] {
-  background: #eef1f5; color: #314c63; border-color: #bcc9d4;
+#christmasPrizeEntry button[type=submit] { width: 100%; min-height: 48px; }
+#christmasPrizeToast {
+  position: fixed; top: max(16px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 2147483640; padding: 11px 16px; border-radius: 12px;
+  background: #e1f3e8; color: #204c37; border: 1px solid #84ac98;
+  font: 700 15px system-ui,sans-serif; pointer-events: none;
 }
-.snow-privacy-options strong { display: block; line-height: 1.35; }
-.snow-privacy-options .race-visibility-note {
-  display: block; margin-top: 4px; color: #435d71; font-size: .83em; line-height: 1.45;
-}
-#christmasRaceEntry .snow-privacy-options input[type="radio"] { flex: 0 0 20px; }
-.snow-privacy-options { display: grid; gap: 9px; margin: 12px 0; padding: 0; border: 0; }
-.snow-privacy-options legend { margin-bottom: 5px; font-weight: 700; }
-#christmasRaceEntry .snow-privacy-options label, #christmasRaceEntry .snow-race-dept-option {
-  display: flex; align-items: center; gap: 11px; min-height: 48px;
-  box-sizing: border-box; margin: 0; padding: 9px 12px;
-  border: 1px solid #d4b67a; border-radius: 9px; background: #fffdf7;
-}
-#christmasRaceEntry input[type="radio"], #christmasRaceEntry input[type="checkbox"] { width: 20px; height: 20px; flex: none; }
-#christmasRaceEntry input[type="radio"] { min-height: 20px; padding: 0; }
-#christmasRaceEntry .snow-race-dept-option { margin-top: 10px; }
-#christmasRaceEntry form button[type="submit"] { width: 100%; min-height: 48px; }
-.quick-privacy-actions { display: grid; grid-template-columns: minmax(80px, 1fr) 2fr; gap: 10px; margin-top: 9px; }
-.quick-privacy-actions button { width: 100%; min-height: 48px; margin: 0; }
-#quickRaceBack { background: #fff2d7; color: #733749; }
-
+#christmasPrizeToast[hidden] { display: none; }
 </style>
-<div id="christmasRankSavedToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <script id="christmas-prize-script">
 (() => {
-  const apiUrl = document.querySelector('meta[name="christmas-feedback-api"]').content.trim();
-  const testReady = christmasQuickCapabilities.then(data => Boolean(data && data.mode === 'quick-test'));
   const notice = document.getElementById('christmasPrizeFull');
-  const scene = document.getElementById('christmasSleighScene');
-  const playerKey = 'christmas-quick-two-gifts-2026-player-' + christmasBatchGroup;
-  let receipt, issuing, full = false;
-  const board = document.getElementById('christmasLeaderboard');
-  const raceRules = [
-    '通關前十｜依完成五關的先後順序發放序號，前 10 名可登記領取神秘小禮物，額滿為止。',
-    '競速前五｜12/24 上午 11:00 結算。完成五關並登記後，依五關總用時排名，最快 5 名可獲得神秘小禮物。結算前名次可能變動。',
-    '請本人遊玩並登記。得獎者請於 12/24 中午 12:00 本人領取。'
-  ].join('\n');
-  document.getElementById('christmasLeaderboardRules').textContent = raceRules;
-  const privacy = document.getElementById('christmasRacePrivacy');
-  const savedToast = document.getElementById('christmasRankSavedToast');
-  let savedToastTimer;
-
-  function showSavedToast(message) {
-    clearTimeout(savedToastTimer);
-    savedToast.hidden = false;
-    savedToast.textContent = message;
-    savedToastTimer = setTimeout(() => {
-      savedToast.hidden = true;
-      savedToast.textContent = '';
-    }, 4000);
-  }
-  let attempt, confirmedProgress, boardRequest = 0, boardLoading = false;
-
-  function randomId() {
-    return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
-  }
+  const entry = document.getElementById('christmasPrizeEntry');
+  const form = entry.querySelector('form');
+  const send = form.querySelector('[type="submit"]');
+  const status = form.querySelector('[role="status"]');
+  const close = entry.querySelector('[data-close]');
+  const toast = document.getElementById('christmasPrizeToast');
+  const options = document.getElementById('sfDept').options;
+  form.elements.department.append(...Array.from(options, option => option.cloneNode(true)));
+  const playerKey = christmasTestMode
+    ? 'christmas-quick-two-gifts-2026-player-' + christmasBatchGroup
+    : 'christmas-2026-prize-player';
+  let result, issuing, timer, refreshCard;
 
   function playerId() {
-    let saved = localStorage.getItem(playerKey);
-    if (!saved) {
-      saved = randomId();
-      localStorage.setItem(playerKey, saved);
+    let id = localStorage.getItem(playerKey);
+    if (!id) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(playerKey, id);
     }
-    return saved;
+    return id;
   }
 
-  async function raceRequest(action, fields = {}) {
-    if (!await testReady) throw new Error('尚未連上專用快測後端，請確認已更新既有意見箱部署。');
-    const response = await fetch(apiUrl, {
+  async function request(action, fields = {}) {
+    const ready = await getChristmasCapabilities();
+    if (!ready || ready.prizesOnly !== true) throw new Error('請先更新意見箱部署，再開啟網頁。');
+    const response = await fetch(christmasFeedbackEndpoint, {
       method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'},
-      body:JSON.stringify({action, ...fields, player:playerId(), mode:'quick-test'}), signal:AbortSignal.timeout(16000)
+      body:JSON.stringify({action, mode:christmasTestMode ? 'quick-test' : '', player:playerId(), ...fields}),
+      signal:AbortSignal.timeout(16000)
     });
-    const result = await response.json();
-    if (!response.ok || result.status !== 'success') throw new Error(result.message || '伺服器尚未確認');
-    return result;
+    const data = await response.json();
+    if (!response.ok || data.status !== 'success') throw new Error(data.message || '後端未確認資料');
+    return data;
   }
 
-  function listenForGameRequest(name, operation) {
-    document.addEventListener(name, async ({detail}) => {
-      try {
-        if (!(await testReady)) { detail.resolve(); return; }
-        const capability = await christmasQuickCapabilities;
-        if (capability.progressSync !== true) throw new Error('請先更新意見箱部署，才能繼續同步測試進度。');
-        detail.resolve(await operation(detail.level));
-      } catch (error) {
-        confirmedProgress = undefined;
-        detail.reject(error);
-      }
-    });
-  }
-
-  document.addEventListener('snow-post-reset-attempt', () => { attempt = null; });
-  listenForGameRequest('snow-post-confirm-progress', async () => {
-    if (confirmedProgress === undefined) {
-      const result = await raceRequest('christmasQuickProgress');
-      confirmedProgress = result.progress;
+  function claimCode() {
+    if (result) return Promise.resolve(result);
+    if (!issuing) {
+      issuing = request('completeChristmasGame').then(data => {
+        result = data;
+        notice.hidden = !data.full;
+        return data;
+      }).finally(() => { issuing = null; });
     }
-    return confirmedProgress;
-  });
-  listenForGameRequest('snow-post-confirm-start', async level => {
-    if (!attempt || attempt.level !== level) attempt = {level, attempt:randomId()};
-    await raceRequest('christmasRaceStart', attempt);
-  });
-  listenForGameRequest('snow-post-confirm-win', async level => {
-    if (!attempt || attempt.level !== level) throw new Error('找不到這一關的發球紀錄，請關閉再重開本關。');
-    await raceRequest('christmasRaceWin', attempt);
-    confirmedProgress = level + 1;
-    attempt = null;
-  });
-
-  function duration(ms) {
-    const seconds = Math.floor(ms / 1000);
-    return Math.floor(seconds / 60) + ' 分 ' + String(seconds % 60).padStart(2, '0') + ' 秒';
+    return issuing;
   }
 
-  async function standings() {
-    return raceRequest('christmasStandings');
-  }
-
-  function fillBoard(list, entries, showTime) {
-    list.replaceChildren();
-    if (!entries.length) {
-      addLine(list, 'li', '等候第一筆成績');
-      return;
-    }
-    for (const entry of entries) {
-      const item = addLine(list, 'li', entry.name + (entry.department ? '・' + entry.department : ''));
-      item.value = entry.rank;
-      if (showTime) addLine(item, 'strong', ' ' + duration(entry.totalMs));
-    }
-  }
-
-  async function updateBoard() {
-    if (boardLoading) return;
-    const request = ++boardRequest;
-    const status = board.querySelector('[role="status"]');
-    if (!await testReady) {
-      status.textContent = '預覽模式・尚無正式排名或用時';
-      board.querySelector('#christmasRegularRanks').replaceChildren();
-      board.querySelector('#christmasFastestRanks').replaceChildren();
-      return;
-    }
-    boardLoading = true;
-    try {
-      const result = await standings();
-      if (request !== boardRequest || !board.open) return;
-      status.textContent = result.closed ? '競速榜已結算' : '快測排行榜・僅供驗證';
-      fillBoard(board.querySelector('#christmasRegularRanks'), result.regular, false);
-      fillBoard(board.querySelector('#christmasFastestRanks'), result.fastest, true);
-    } catch (error) {
-      if (request === boardRequest && board.open) status.textContent = error.message;
-    } finally {
-      boardLoading = false;
-    }
-  }
-
-  function openBoard() {
-    board.showModal();
-    board.querySelector('[role="status"]').textContent = '正在更新排行…';
-    updateBoard();
-  }
-  board.querySelector('[data-close]').onclick = () => board.close();
-  setInterval(() => { if (board.open && !document.hidden) updateBoard(); }, 30000);
-
-  const entry = document.getElementById('christmasRaceEntry');
-  const entryForm = document.getElementById('christmasRaceEntryForm');
-  const entryCode = document.getElementById('christmasEntryCode');
-  const entryResult = document.getElementById('christmasRaceEntryResult');
-  const entryHint = document.getElementById('christmasRaceEntryHint');
-  const entryStatus = entryForm.querySelector('[role="status"]');
-  const entrySubmit = entryForm.querySelector('[type="submit"]');
-  const closeEntry = entry.querySelector('[data-close]');
-  entryForm.elements.raceDepartment.append(...Array.from(document.getElementById('sfDept').options,
-    option => option.cloneNode(true)));
-  let registrationCode = '', registrationSaved = false, finaleSavedNote, refreshPrizeReceipt;
-  const goBack = document.getElementById('quickRaceBack');
-  const identityFields = [entryForm.elements.raceName, entryForm.elements.raceDepartment];
-  goBack.onclick = () => {
-    privacy.hidden = true;
-    entryForm.hidden = false;
-    entrySubmit.focus({preventScroll:true});
-  };
-
-  function showRegistration(code) {
-    registrationCode = code || '';
-    entryCode.hidden = !registrationCode;
-    entryCode.querySelector('strong').textContent = registrationCode;
-    entry.querySelector('h2').textContent = registrationCode ? '登記領獎與競速' : '登記競速成績';
-    entryStatus.textContent = '';
-    entryHint.textContent = receipt
-      ? '請填測試姓名與部門。榜上預設顯示「神秘送件員」。'
-      : '這裡是表單預覽，送出不會儲存姓名、部門或分數。';
-    entry.showModal();
-  }
-
-  closeEntry.onclick = () => entry.close();
-  entry.addEventListener('cancel', event => { if (entrySubmit.disabled) event.preventDefault(); });
-  entryForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (entrySubmit.disabled) return;
-    if (registrationSaved) {
-      entryForm.hidden = true;
-      privacy.hidden = false;
-      privacy.querySelector('input:checked').focus();
-      return;
-    }
-    const name = entryForm.elements.raceName.value.trim();
-    const department = entryForm.elements.raceDepartment.value;
-    if (!name || !department) {
-      entryStatus.textContent = '請填姓名並選擇部門。';
-      return;
-    }
-    entrySubmit.disabled = closeEntry.disabled = true;
-    entryStatus.textContent = '正在確認登記…';
-    try {
-      if (await testReady) await raceRequest('christmasRaceRegister', {name, department, code:registrationCode});
-      if (registrationCode && receipt && receipt.code === registrationCode && await testReady) {
-        receipt.claimRegistered = true;
-        if (refreshPrizeReceipt) refreshPrizeReceipt();
-      }
-      registrationSaved = true;
-      for (const field of identityFields) field.disabled = true;
-      entrySubmit.textContent = '返回上榜設定';
-      entryForm.hidden = true;
-      entryResult.hidden = false;
-      const connected = await testReady;
-      entryResult.dataset.preview = String(!connected);
-      entryResult.textContent = connected
-        ? (registrationCode ? '領獎與競速資料已成功登記。' : '競速成績已成功登記。')
-        : '預覽完成，沒有送出任何資料。';
-      for (const note of privacy.querySelectorAll('.race-visibility-note')) {
-        note.textContent = connected
-          ? '僅榜單顯示用，姓名與部門已成功記錄於後台。'
-          : '僅預覽榜單顯示，姓名與部門未送出。';
-      }
-      privacy.hidden = false;
-      privacy.querySelector('input:checked').focus();
-    } catch (error) {
-      entryStatus.textContent = error.message;
-    } finally {
-      entrySubmit.disabled = closeEntry.disabled = false;
-    }
-  });
-
-  const aliasFields = document.getElementById('snowRaceAliasFields');
-  privacy.addEventListener('change', () => {
-    aliasFields.hidden = privacy.elements.raceVisibility.value !== 'alias';
-  });
-  privacy.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (privacy.dataset.saving) return;
-    const status = privacy.querySelector('[role="status"]');
-    const anonymous = privacy.elements.raceVisibility.value === 'anon';
-    const alias = anonymous ? '' : privacy.elements.raceAlias.value.trim();
-    if (!anonymous && !alias) { status.textContent = '請輸入暱稱，或選擇匿名上榜。'; return; }
-    privacy.dataset.saving = '1';
-    try {
-      const connected = await testReady;
-      if (connected) await raceRequest('christmasRacePrivacy', {alias, showDepartment: privacy.elements.raceDept.checked});
-      status.textContent = '';
-      const message = connected ? '✓ 已成功送出上榜設定' : '已完成預覽，未公開資料。';
-      if (finaleSavedNote) finaleSavedNote.textContent = message;
-      entry.close();
-      showSavedToast(message);
-    } catch (error) { status.textContent = error.message; }
-    finally { delete privacy.dataset.saving; }
-  });
-
-
-  function updateFull(value) {
-    if (value === true) full = true;
-    notice.hidden = !full;
-    const storyNotice = scene.querySelector('.snow-prize-full');
-    if (storyNotice) storyNotice.hidden = !full;
-  }
-
-  async function refresh() {
-    updateFull(full);
-    if (full || !await testReady) return;
-    try {
-      const url = new URL(apiUrl);
-      url.searchParams.set('action', 'christmasQuickTestStatus');
-      const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(10000)});
-      const result = await response.json();
-      if (result.status === 'success') updateFull(result.full);
-    } catch {}
-  }
-
-  async function issue() {
-    if (!await testReady) return {unconnected:true};
-    if (receipt) return receipt;
-    if (issuing) return issuing;
-    issuing = (async () => {
-        const result = await raceRequest('issueChristmasPrize');
-      if (!result.code && !result.full && !result.closed) throw new Error('發號未確認');
-      receipt = result;
-      updateFull(result.full);
-      return result;
-    })();
-    try { return await issuing; } finally { issuing = null; }
-  }
-
-  function addLine(parent, tag, value) {
+  function add(parent, tag, value, cls) {
     const node = document.createElement(tag);
+    if (cls) node.className = cls;
     node.textContent = value;
     parent.append(node);
     return node;
   }
 
-  document.addEventListener('snow-post-card-ready', ({detail}) => {
-    const {index, progress, begin, copy} = detail;
-    if (index === 0 && progress >= 5 && !begin) {
-      const ranks = addLine(copy, 'button', '查看榮譽榜');
-      ranks.type = 'button';
-      ranks.className = 'snow-story-start';
-      ranks.onclick = openBoard;
-    }
-    if (index === 0) {
-      const line = addLine(copy, 'p', '🎁 前 10 名通關禮物已額滿。競速榜將於 12/24 上午 11:00 結算。');
-      line.className = 'snow-prize-full';
-      line.hidden = !full;
-      refresh();
-      return;
-    }
-    if (index !== 4 || begin) return;
-    const section = document.createElement('section');
-    section.className = 'snow-prize-receipt';
-    const receiptState = addLine(section, 'div', '');
-    receiptState.setAttribute('aria-live', 'polite');
-    copy.append(section);
-    const register = addLine(section, 'button', '填寫登記資料');
-    register.type = 'button';
-    register.className = 'snow-story-start';
-    register.disabled = true;
-    register.onclick = () => showRegistration(receipt && !receipt.claimRegistered ? receipt.code : '');
-    const skipClaim = addLine(section, 'button', '我已登記過通關獎，只登記競速');
-    skipClaim.type = 'button';
-    skipClaim.className = 'snow-story-start snow-skip-claim';
-    skipClaim.hidden = true;
-    skipClaim.onclick = () => showRegistration('');
-    finaleSavedNote = addLine(section, 'p', '');
-    finaleSavedNote.className = 'snow-finale-saved';
-    finaleSavedNote.setAttribute('role', 'status');
+  function action(parent, label, handler) {
+    const button = add(parent, 'button', label, 'snow-story-start');
+    button.type = 'button';
+    button.onclick = handler;
+    return button;
+  }
 
-    async function showReceipt() {
-      register.disabled = true;
-      skipClaim.hidden = true;
-      receiptState.replaceChildren();
-      addLine(receiptState, 'p', '正在查詢通關名次…');
-      try {
-        const result = await issue();
-        receiptState.replaceChildren();
-        if (result.unconnected) {
-          addLine(receiptState, 'p', '快測後端尚未連線，目前只預覽表單。');
-          register.textContent = '預覽登記表單';
-        } else if (result.code && result.claimRegistered) {
-          const registered = addLine(receiptState, 'p', '通關獎已登記，無法重複登記。');
-          registered.className = 'snow-claim-registered';
-          addLine(receiptState, 'p', '序號 ' + result.code + '。再次挑戰可更新競速成績。');
-          register.textContent = '登記競速成績';
-        } else if (result.code) {
-          addLine(receiptState, 'h3', '第 ' + result.rank + ' 名通關・獲得神秘小禮物');
-          const codeRow = addLine(receiptState, 'div', '');
-          codeRow.className = 'snow-code-row';
-          addLine(codeRow, 'strong', result.code);
-          addLine(receiptState, 'p', '可截圖保存。序號會自動帶入下方表單。');
-          register.textContent = '填寫領獎與競速資料';
-          skipClaim.hidden = false;
-        } else {
-          addLine(receiptState, 'p', result.closed ? '通關獎已結算。' : '前 10 名通關禮物已額滿。');
-          register.textContent = '登記競速成績';
-        }
-        register.disabled = false;
-      } catch (error) {
-        receiptState.replaceChildren();
-        addLine(receiptState, 'p', error.message || '目前無法確認名次。');
-        const retry = addLine(receiptState, 'button', '重新確認');
-        retry.type = 'button';
-        retry.className = 'snow-story-start';
-        retry.onclick = showReceipt;
+  async function showPrize(section) {
+    section.replaceChildren();
+    add(section, 'p', '正在確認通關獎名額…');
+    try {
+      const data = await claimCode();
+      section.replaceChildren();
+      if (!data.code) {
+        add(section, 'p', data.closed ? '通關獎已結算。' : '前 15 名通關禮物已額滿。');
+        return;
       }
+      add(section, 'h3', '第 ' + data.rank + ' 名通關・獲得神秘小禮物');
+      add(section, 'strong', data.code);
+      if (data.claimRegistered) {
+        add(section, 'p', '通關獎已登記，名額不會重複計算。', 'snow-claim-registered');
+        return;
+      }
+      add(section, 'p', '可截圖保存序號。填表時會自動帶入。');
+      action(section, '填寫領獎資料', () => {
+        entry.querySelector('[data-code]').textContent = data.code;
+        status.textContent = '';
+        entry.showModal();
+      });
+    } catch (error) {
+      section.replaceChildren();
+      add(section, 'p', error.message);
+      action(section, '重新確認', () => showPrize(section));
     }
-    refreshPrizeReceipt = showReceipt;
-    showReceipt();
-    const race = document.createElement('section');
-    race.className = 'snow-prize-receipt snow-rank-summary';
-    copy.append(race);
-    addLine(race, 'h3', '競速成績');
-    const status = addLine(race, 'p', '正在確認五關用時…');
-    status.setAttribute('role', 'status');
-    const rules = addLine(race, 'p', raceRules);
-    rules.className = 'snow-activity-rules';
-    const rankActions = addLine(race, 'div', '');
-    rankActions.className = 'snow-rank-actions';
-    const ranks = addLine(rankActions, 'button', '查看榮譽榜');
-    ranks.type = 'button';
-    ranks.className = 'snow-story-start';
-    ranks.onclick = openBoard;
-    const replay = addLine(rankActions, 'button', '再次挑戰五關');
-    replay.type = 'button';
-    replay.className = 'snow-story-start';
-    replay.hidden = Boolean(apiUrl);
-    let restart;
-    replay.onclick = async () => {
-      replay.disabled = true;
-      try {
-        if (await testReady) {
-          restart ||= randomId();
-          confirmedProgress = undefined;
-          await raceRequest('christmasRaceRestart', {restart});
-          confirmedProgress = 0;
-          attempt = null;
-        }
-        entryForm.reset();
-        registrationSaved = false;
-        for (const field of identityFields) field.disabled = false;
-        entrySubmit.textContent = '送出競速登記';
-        entryForm.hidden = false;
-        entryResult.hidden = true;
-        privacy.reset();
-        aliasFields.hidden = true;
-        privacy.hidden = true;
-        privacy.querySelector('[role="status"]').textContent = '';
-        document.dispatchEvent(new Event('snow-post-restart-run'));
-      } catch (error) {
-        status.textContent = error.message;
-        replay.disabled = false;
-      }
-    };
-    standings().then(result => {
-      replay.hidden = result.closed;
-      status.textContent = '五關用時 ' + duration(result.totalMs) + '・' +
-        (result.registered ? '已登記第 ' + result.rank + ' 名' : '登記後預估第 ' + result.rank + ' 名') +
-        (result.closed ? '・已結算' : '・暫定（同姓名與部門採最快一筆）');
+  }
 
-    }).catch(error => {
+  close.onclick = () => { if (!send.disabled) entry.close(); };
+  entry.addEventListener('cancel', event => { if (send.disabled) event.preventDefault(); });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (send.disabled || !result || !result.code || result.claimRegistered) return;
+    const name = form.elements.name.value.trim();
+    const department = form.elements.department.value;
+    if (!name || !department) { status.textContent = '請填姓名並選擇部門。'; return; }
+    send.disabled = close.disabled = true;
+    status.textContent = '正在送出…';
+    try {
+      await request('claimChristmasGamePrize', {code:result.code, name, department});
+      result.claimRegistered = true;
+      entry.close();
+      if (refreshCard) refreshCard();
+      clearTimeout(timer);
+      toast.hidden = false;
+      toast.textContent = '✓ 領獎資料已成功登記';
+      timer = setTimeout(() => { toast.hidden = true; toast.textContent = ''; }, 4000);
+    } catch (error) {
       status.textContent = error.message;
-      testReady.then(ready => { if (!ready) replay.hidden = false; });
-    });
+    } finally {
+      send.disabled = close.disabled = false;
+    }
   });
-  document.addEventListener('snow-post-final-win', () => { issue().catch(() => {}); });
-})();
 
+  document.addEventListener('snow-post-final-win', () => { claimCode().catch(() => {}); });
+  document.addEventListener('snow-post-card-ready', ({detail}) => {
+    const {index, begin, copy} = detail;
+    if (index !== 4 || begin) return;
+    const section = add(copy, 'section', '', 'snow-prize-receipt');
+    section.setAttribute('aria-live', 'polite');
+    refreshCard = () => { if (section.isConnected) showPrize(section); };
+    showPrize(section);
+    add(copy, 'p', christmasTestMode ? '測試序號與資料只供驗證。' :
+      '前 15 名通關者可領取神秘小禮物。請本人遊玩與登記，12/24 中午 12:00 由本人領取。', 'snow-activity-rules');
+    action(copy, '再次挑戰五關', () => document.dispatchEvent(new Event('snow-post-restart-run')));
+  });
+})();
 </script>
 </body>
 </html>
