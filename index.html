@@ -1916,9 +1916,9 @@ html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#
   background: rgba(29, 40, 52, .62) !important;
 }
 html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) .modal-content {
-  background: #fff !important;
-  color: #253344 !important;
-  border: 1px solid #dce3ea !important;
+  background: #fffefd !important;
+  color: #29465f !important;
+  border: 1px solid #d0dfeb !important;
   box-shadow: 0 12px 32px #101a292e !important;
 }
 :is(#adminModal, #adminAuthModal) .modal-header,
@@ -1935,36 +1935,46 @@ html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAu
   min-width: 0;
 }
 html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) :is(.btn-submit, .btn-action) {
-  background: #eef3f7 !important;
-  color: #304d66 !important;
-  border: 1px solid #ccd9e4 !important;
+  background: #4e6950 !important;
+  color: #fff !important;
+  border: 1px solid transparent !important;
   border-radius: 7px !important;
   box-shadow: none !important; text-shadow: none !important;
 }
 html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) :is(.btn-submit, .btn-success) {
-  background: #35546f !important;
+  background: #427354 !important;
   color: #fff !important;
-  border-color: #35546f !important;
+  border-color: transparent !important;
 }
 html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal .btn-action.btn-warning {
-  background: #fff5df !important;
-  color: #75470d !important;
-  border-color: #e7cf9e !important;
+  background: #ab8037 !important;
+  color: #fff !important;
+  border-color: transparent !important;
 }
 html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal .btn-action.btn-danger {
-  background: #fff1f1 !important;
-  color: #9c3030 !important;
-  border-color: #e5bbbb !important;
+  background: #b54d46 !important;
+  color: #fff !important;
+  border-color: transparent !important;
 }
 html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal #quickSummaryBox {
-  background: #fff !important;
-  color: #253344 !important;
+  background: #f0fdf4 !important;
+  color: #15803d !important;
   box-shadow: none !important; text-shadow: none !important;
 }
 html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) :is(button, input, select):focus-visible {
   outline: 2px solid #52799b !important;
   outline-offset: 2px;
 }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal [onclick^="copyBatchLineText"] { background: #10b981 !important; }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal [onclick="copyBatchLineText('all')"] { background: #059669 !important; }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal [onclick^="calculateQuickSummary"] { background: #16a34a !important; }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal [onclick="calculateQuickSummary('all')"] { background: #15803d !important; }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal [onclick^="toggleEventTimeLimit"] { background: #0284c7 !important; }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal #adminEventFilter { background: #f8fbfe !important; }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal #detailTable th { background: #f9fafb !important; }
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal #detailTable td { background: #fffefd !important; }
+#adminModal #detailTable { color: #29465f !important; }
+#adminModal #detailTable :is(th, td) { border-color: #d5e0e8 !important; }
 </style>
 </head>
 <body id="cafeRoot"><div id="fixedGarden" aria-hidden="true"></div>
