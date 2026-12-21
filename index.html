@@ -1273,7 +1273,7 @@ html body .top-btn.c1-winter-top {
   border: 0 !important;
   border-radius: 12px !important;
   background: none !important;
-  box-shadow: none !important;
+  box-shadow: none !important; text-shadow: none !important;
   filter: drop-shadow(0 3px 3px #38587525) !important;
 }
 html body .top-btn.c1-winter-top::before,
@@ -1901,7 +1901,72 @@ html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#
 html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#old4):not(#old5) .hdept-control .hdept-trigger:not([data-pet]):before{background:var(--vine) 100% 100%/200% 200%!important;box-shadow:none!important;width:24px!important;height:24px!important}
 @media(max-width:380px){html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#old4):not(#old5) .hdept-control .hdept-option{gap:5px!important;padding:5px!important}html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#old4):not(#old5) .hdept-control .hdept-panel:not([hidden]){padding:5px!important;gap:5px!important}html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#old4):not(#old5) .hdept-control .hdept-option .winter-dept-photo{--portrait:44px!important}html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#old4):not(#old5) .hdept-control .dept-word strong{font-size:12px!important}}
 @media(min-width:780px){html body:is(#pageOrder,#pageCancel,body):not(#old1):not(#old2):not(#old3):not(#old4):not(#old5) .hdept-control .hdept-panel:not([hidden]){grid-template-columns:repeat(auto-fit,minmax(185px,1fr))!important}}
-</style></head>
+</style><style media="screen">
+@media (max-width: 900px) {
+  #fixedGarden { background-size: 100% 100%, cover; }
+}
+
+:is(#adminModal, #adminAuthModal) {
+  --primary-color: #35546f !important;
+  --border-color: #dce3ea !important;
+  --danger-color: #a83737 !important;
+  --success-color: #256447 !important;
+  color: #253344 !important;
+  accent-color: #35546f;
+  background: rgba(29, 40, 52, .62) !important;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) .modal-content {
+  background: #fff !important;
+  color: #253344 !important;
+  border: 1px solid #dce3ea !important;
+  box-shadow: 0 12px 32px #101a292e !important;
+}
+:is(#adminModal, #adminAuthModal) .modal-header,
+:is(#adminModal, #adminAuthModal) .modal-header h3,
+:is(#adminModal, #adminAuthModal) .close-btn,
+:is(#adminModal, #adminAuthModal) .form-group label {
+  color: #253344 !important;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) :is(input, select, textarea) {
+  background: #fff !important;
+  color: #253344 !important;
+  border: 1px solid #cbd5df !important;
+  box-shadow: none !important; text-shadow: none !important;
+  min-width: 0;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) :is(.btn-submit, .btn-action) {
+  background: #eef3f7 !important;
+  color: #304d66 !important;
+  border: 1px solid #ccd9e4 !important;
+  border-radius: 7px !important;
+  box-shadow: none !important; text-shadow: none !important;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) :is(.btn-submit, .btn-success) {
+  background: #35546f !important;
+  color: #fff !important;
+  border-color: #35546f !important;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal .btn-action.btn-warning {
+  background: #fff5df !important;
+  color: #75470d !important;
+  border-color: #e7cf9e !important;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal .btn-action.btn-danger {
+  background: #fff1f1 !important;
+  color: #9c3030 !important;
+  border-color: #e5bbbb !important;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot #adminModal #quickSummaryBox {
+  background: #fff !important;
+  color: #253344 !important;
+  box-shadow: none !important; text-shadow: none !important;
+}
+html body#cafeRoot#cafeRoot#cafeRoot#cafeRoot#cafeRoot :is(#adminModal, #adminAuthModal) :is(button, input, select):focus-visible {
+  outline: 2px solid #52799b !important;
+  outline-offset: 2px;
+}
+</style>
+</head>
 <body id="cafeRoot"><div id="fixedGarden" aria-hidden="true"></div>
   
 
