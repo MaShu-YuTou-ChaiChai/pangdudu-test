@@ -4264,7 +4264,7 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).o
 
     // V18：僅允許最後一次啟動的前景同步更新畫面或同步狀態。
     let latestCloudLoadRequestV18 = 0;
-    async function loadCloudData() {
+    async function loadCloudData(preserveDraft55 = false) {
       showLoading(true);
       const requestId = ++latestCloudLoadRequestV18;
       const token = adminToken;
@@ -4291,7 +4291,7 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).o
           adminSyncNextAllowedV37 = 0;
         }
         sortActiveEventsByDate();
-        renderEventDropdown();
+        renderEventDropdown(preserveDraft55 === true);
         if (token) {
           const batch = adminSummaryBatchV14;
           const event = document.getElementById('adminEventFilter').value;
@@ -4320,7 +4320,7 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).o
       }
     }
 
-    function renderEventDropdown() {
+    function renderEventDropdown(preserveDraft55 = false) {
       sortActiveEventsByDate();
 
       const select = document.getElementById('eventSelect');
@@ -4336,6 +4336,11 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).o
 
       if (exists) {
         select.value = previousValue;
+      } else if (preserveDraft55 && previousValue !== 'rules' && calculateGrandTotalValue()>0) {
+        const closed = new Option('已關閉 · '+previousValue.replace('_',' '), previousValue, false,true);
+        closed.disabled=true;
+        select.add(closed);
+        select.value=previousValue;
       } else {
         select.value = "rules";
         // 場次已被移除時必須返回首頁，不讓確認取消切換而保留不存在的場次。
@@ -5357,36 +5362,8 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).o
           return;
         }
 
-        showLoading(true);
-        const synced = await loadCloudData();
-        showLoading(false);
-
-        // V13.1：同步失敗時不以舊資料開啟確認視窗。
-        if (!synced) {
-          alert('⚠️ 無法取得最新場次狀態，請稍後再試！');
-          return;
-        }
-
-        const isStillActive = globalActiveEvents.some(ev => `${ev.date}_${ev.store}` === currentEventKey);
-        if (!isStillActive) {
-          alert('⚠️ 此點餐場次已被管理員關閉或不存在，無法繼續點餐！');
-          location.reload();
-          return;
-        }
-
-        // V13.1：同步後再次檢查結單與時間，避免舊頁面仍跳出確認視窗。
         const latestEvent = globalActiveEvents.find(ev => `${ev.date}_${ev.store}` === currentEventKey);
-        if (latestEvent.cutoffBatch >= 3) {
-          calculateTotal();
-          alert('⚠️ 此場次已完成第 3 單結算，無法繼續下單！');
-          return;
-        }
-        if (isEventExpired()) {
-          calculateTotal();
-          alert('⚠️ 點餐已截止，無法繼續下單！');
-          return;
-        }
-
+        if (!latestEvent) return;
         document.getElementById('confirmEventDate').innerText = formatEventDate(latestEvent.date);
         document.getElementById('confirmEventStore').innerText = latestEvent.store;
         document.getElementById('confirmName').innerText = name;
@@ -5411,7 +5388,7 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).o
     }
 
     async function submitOrder() {
-      if (orderSubmitInFlight || orderSubmitConfirmed) return;
+      if (orderSubmitInFlight || orderSubmitConfirmed || !document.getElementById('confirmModal').classList.contains('active')) return;
       if (!validateSugoiRequiredOptionsV414()) return;
       if (!validateHualienSpice()) return;
       if (!validateBafangRequiredOptions()) return;
@@ -5508,8 +5485,22 @@ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).o
           try { sessionStorage.removeItem(PENDING_ORDER_KEY_V14); } catch (err) {}
           calculateTotal();
           alert('點餐成功！資料已同步寫入雲端。');
-          location.reload();
+          currentOrder = {};
+          document.getElementById('confirmItemsList').replaceChildren();
+          document.getElementById('confirmTotal').textContent='0';
+          renderMenu(currentEvent.store);
+          alignForm46(false);
+          orderSubmitConfirmed=false;
       } catch(e) {
+        if (orderSubmitConfirmed) {
+          alert('訂單已成功送出，畫面重設失敗，請重新整理，勿重複送單。');
+          return;
+        }
+        if (/場次已關閉|場次.*不存在|已完成第三批|截止時間|場次.*已截止/.test(e.message)) {
+          const ok = await loadCloudData(true);
+          alert('未送出：'+e.message+(ok?'':'。場次更新失敗，請重新整理。'));
+          return;
+        }
         if (e.message.includes('此訂單已取消')) {
           pendingOrderV14 = null;
           try { sessionStorage.removeItem(PENDING_ORDER_KEY_V14); } catch (err) {}
