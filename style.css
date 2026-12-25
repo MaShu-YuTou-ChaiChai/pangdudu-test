@@ -1,4 +1,4 @@
-/* V61 海風正式站｜修改配色請搜尋 --sea-。
+/* 二月好運食堂｜修改配色請搜尋 --sea-。
    :where() 讓元件按檔案順序套用樣式。列印與畫面共用基礎設定。
    data-ui 對應 index.html 的固定區塊和動態產生的餐點、訂單。
    --art- 圖片來源由 images.js 提供。 */
@@ -47,7 +47,7 @@
     color-scheme: light;
   }
   :where(#cafeRoot) {
-    --citrus: var(--art-theme-e0a01a4a14);
+    --citrus: var(--art-coffee);
   }
 }
 :where(#napDots) {
@@ -1036,7 +1036,7 @@
     --pets: var(--art-theme-e43476ef17);
   }
   :where(:root) {
-    --woods: var(--art-theme-69ca0126bb);
+    --woods: var(--art-tile);
   }
 }
 :where(.form-group label) {
@@ -8296,4 +8296,60 @@
       background: linear-gradient(90deg,#f9ffff33,#fffdf250 20%,#f4fbff54 80%,#effbff42),var(--citrus) left top/58% auto no-repeat,var(--citrus) right 91%/58% auto no-repeat,linear-gradient(115deg,#fffbeb4d,#ecfaff42);
     }
 }
+}
+
+/* 好運食堂 */
+@media screen {
+:root{--ink:#154d45;--mint:#d8eee6;--paper:#fffefaed;--line:#a2c8bb}
+#fixedGarden{background:linear-gradient(#52c7c040,#a7e0d442),var(--art-tile) center/232px repeat}
+#dayShow,#pageRules #napShow{aspect-ratio:3;height:auto;mask:none;-webkit-mask:none}
+#dayShow picture,#dayShow .shop-banner,#pageRules #napShow img{height:100%;width:100%;object-fit:contain;mask:none;filter:none}
+#dayShow #dayDots,#pageRules #napDots{left:50%;transform:translateX(-50%);bottom:3%}
+#pageRules>.card,.header,#timeNoticeBar,#pageOrder .card,#pageCancel .card,.modal-content,.bottom-bar{
+ background:var(--paper);border:1px solid #fffe;outline:none;box-shadow:0 3px 10px #28594823;color:var(--ink)}
+#pageRules>.card:before,#timeNoticeBar:before,#timeNoticeBar:after,.top-btn span:before,.top-btn span:after{content:none}
+#timeNoticeBar{background:var(--art-coffee) 1% 50% / auto 88% no-repeat,var(--paper);padding-left:min(15vw,96px);padding-right:8px;color:var(--ink)}
+#timeNoticeBar .countdown-badge:not(.expired){background:#b94e39;color:white;border:0;text-shadow:none}
+#timeNoticeBar #shibaFeedbackOpen,.header .admin-btn,#sea-petals-toggle[aria-pressed],#pageRules .rule-title,.category-btn:not(.active),.btn-qty{background:#edf6ed;border-color:var(--line);color:var(--ink)}
+#sea-petals-toggle::before{content:'☘';color:#588434}
+.header .header-logo-container{background:#fffdf6}
+.company-candy-strokes{background:linear-gradient(130deg,#14574d,#74a85e)}
+.nav-tabs{display:flex;gap:5px;margin:6px auto;padding:0;container-type:inline-size}
+.nav-tabs .tab-btn{flex:1;display:flex;position:relative;align-items:center;justify-content:center;gap:1%;height:auto;aspect-ratio:2.64;margin:0;padding:0;background:none;border:none;box-shadow:none;overflow:visible;filter:drop-shadow(0 2px 2px #21483752);color:#993e1d}
+.nav-tabs #tabCancel{color:#2c4079}
+.nav-tabs .plaque{position:absolute;inset:0;width:100%;height:100%}
+.nav-tabs .dish{position:relative;width:25%;height:auto;display:block}
+.nav-tabs .caption{position:relative;font:900 5.45cqw/1.3 system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;text-shadow:none}
+.nav-tabs small{display:block;font:650 2.62cqw/1.55 system-ui,sans-serif;color:#263d38;letter-spacing:0}
+.nav-tabs button:active{transform:translateY(2px) scale(.98)}
+#pageRules .announcement-frame h2{position:relative;inset:auto;display:flex;justify-content:space-between;align-items:center;height:clamp(68px,21cqw,155px);font:900 clamp(21px,6cqw,42px)/1.3 system-ui;color:var(--ink);letter-spacing:.07em}
+#pageRules h2 img{height:100%;width:27%;object-fit:contain}
+#pageRules h2 strong{color:var(--ink)}
+#pageRules .forest-rules-copy>p{margin:4px auto 8px;background:var(--mint);color:#234c42;border:0;border-radius:13px}
+#pageRules .rule-title{background:#dcebd3;border:0}
+#pageRules #napShow{margin-top:10px}
+.top-btn.sea-top{width:62px;height:68px}
+.top-btn.sea-top span{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;background:none}
+.top-btn.sea-top span img{position:static;width:52px;height:52px;object-fit:contain;transform:none}
+.top-btn.sea-top b{display:block;position:relative;margin-top:-12px;border-radius:20px;background:#216a60;color:white;font:bold 14px/24px system-ui;width:100%;border:1px solid white}
+#loadingOverlay{background:#e0f4ecdb}
+#loadingOverlay .waitSign{width:min(250px,85vw);text-align:center}
+#shop49{height:105px;object-fit:contain;display:block;margin:auto}
+#loadingOverlay .waitMessage{position:relative;inset:auto;margin-top:-12px;background:#fffef8;padding:14px 5px;border-radius:18px;font-size:15px;color:var(--ink)}
+#userInfoCard input,#cancelName,.hdept-trigger,.item-note{border-color:var(--line);background:#ffffffc9;color:#233f39}
+#pageOrder h2,#pageCancel h2,.menu-item,.item-price,.profile-card-heading,.profile-card-heading small{color:var(--ink)}
+.btn-qty:last-child,.category-btn.active,#confirmModal .btn-primary{background:#246960;color:#fff;border-color:#286257;text-shadow:none}
+#pageRules .announcement-frame h2{width:100%;max-width:none;margin:0;padding:0;transform:none}
+#pageRules .announcement-frame h2 strong{white-space:nowrap}
+#footerBar{background:#f6fcf7fa;border-color:#bad7c9}
+#footerBar .total-price,#eventSelect{color:var(--ink)}
+#eventSelect{background-color:#f4fbf6;border-color:var(--line)}
+#pageCancel .btn-submit,#btnSubmitOrder:enabled{background:#246960;color:white;text-shadow:none;border-color:#1e6258}
+#timeNoticeBar{background-size:min(16vw,86px) auto;padding-left:min(17vw,98px)}
+.nav-tabs{margin-bottom:9px}
+@media(max-width:360px){#timeNoticeBar{background-image:none;padding:9px 4px}.nav-tabs small{font-size:2.72cqw}}
+#dayShow,#pageRules #napShow{width:100%;max-width:1000px;min-height:0;padding:0;box-sizing:border-box;background:#edf6ed}
+#pageRules #napShow{max-width:100%}
+@media(max-width:360px){#eventSelect{font-size:13px;padding-left:6px;background-image:none}}
+#dayShow{margin-inline:auto}
 }
