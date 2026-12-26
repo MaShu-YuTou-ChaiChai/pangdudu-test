@@ -8,17 +8,17 @@
   
   <link rel="stylesheet" href="style.css">
   <script defer src="images.js"></script>
-  <link rel="icon" type="image/webp" sizes="any" data-art="cat">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMyMDUzNDEiLz48ZyBmaWxsPSIjYmZlMjkzIj48cGF0aCBpZD0ibGVhZiIgZD0iTTMyIDIzQzEzIDExIDI2IDIgMzIgOUMzOCAyIDUxIDExIDMyIDIzIi8+PHVzZSBocmVmPSIjbGVhZiIgdHJhbnNmb3JtPSJyb3RhdGUoOTAgMzIgMjMpIi8+PHVzZSBocmVmPSIjbGVhZiIgdHJhbnNmb3JtPSJyb3RhdGUoMjcwIDMyIDIzKSIvPjwvZz48cGF0aCBmaWxsPSIjZmZmN2RjIiBkPSJNNyAzMlEzMiAyMSA1NyAzMlE1MyA0OSAzOSA1MUw0MyA1NkgyMUwyNSA1MVExMSA0OCA3IDMyIi8+PHBhdGggZD0iTTggMzRINTYiIHN0cm9rZT0iI2IxODI0OCIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9zdmc+">
 
-<meta name="description" content="橘貓與招財貓陪你享用午餐。公旭／群旭點餐平台。"><meta property="og:title" content="公旭／群旭點餐平台"><meta property="og:description" content="選擇日期與店家，輕鬆完成每日點餐。"><meta property="og:type" content="website">
+<meta name="description" content="白柴與三花貓陪你享用午餐。公旭／群旭點餐平台。"><meta property="og:title" content="公旭／群旭點餐平台"><meta property="og:description" content="選擇日期與店家，輕鬆完成每日點餐。"><meta property="og:type" content="website">
 
 </head>
 <body id="cafeRoot"><div id="fixedGarden" aria-hidden="true"></div>
 
-  <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite"><div class="waitSign"><img id="shop49" data-art="cat" alt=""><div class="waitMessage">雲端資料同步中，請稍候…</div></div></div>
+  <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite"><div class="pondWait"><img data-art="pondPets" alt=""><div class="pondNote">雲端資料同步中，請稍候…</div></div></div>
 
   <!-- V20 視覺限定：頂端插畫橫幅；不影響 V19 讀寫 -->
-  <section id="dayShow" class="clover-banner modern-image-banner banner-image-only" aria-label="公旭／群旭點餐平台"><picture class="sea-header"><img draggable="false" class="showing shop-banner" data-art="header-1" alt="公旭／群旭點餐平台，晨光開店"></picture><picture class="sea-header"><img draggable="false" aria-hidden="true" class="shop-banner" alt="公旭／群旭點餐平台，準備便當" data-art="header-2"></picture><picture class="sea-header"><img draggable="false" aria-hidden="true" class="shop-banner" alt="公旭／群旭點餐平台，開窗迎客" data-art="header-3"></picture><nav id="dayDots" aria-label="店長的一天"></nav></section><script>
+  <section id="dayShow" class="clover-banner modern-image-banner banner-image-only" aria-label="公旭／群旭點餐平台"><picture class="sea-header"><img draggable="false" class="showing shop-banner" data-art="header-1" alt="公旭／群旭點餐平台，庭院早安"></picture><picture class="sea-header"><img draggable="false" aria-hidden="true" class="shop-banner" alt="公旭／群旭點餐平台，追蝴蝶" data-art="header-2"></picture><picture class="sea-header"><img draggable="false" aria-hidden="true" class="shop-banner" alt="公旭／群旭點餐平台，池畔看魚" data-art="header-3"></picture><div class="railTitle" aria-hidden="true"><small>公旭／群旭</small>點餐平台</div><nav id="dayDots" aria-label="庭院的一天"></nav></section><script>
 function setupCarousel(boxId, dotsId, labels) {
 const box=document.getElementById(boxId),imgs=[...box.querySelectorAll('img')],bar=document.getElementById(dotsId);
 let index=0,timer,start,visible=false;
@@ -31,7 +31,7 @@ function schedule(){
  if(visible&&!start&&!document.hidden)timer=setTimeout(()=>show(index+1),3000);
 }
 function show(n){
- index=(n+imgs.length)%imgs.length;
+ index=(n+imgs.length)%imgs.length;if(boxId==='napShow'&&box.querySelector('.railTitle'))box.querySelector('.railTitle').textContent=['開飯囉～\n慢慢享用～','午安～\n做個好夢～','今天也\n辛苦了～'][index];
  imgs.forEach((img,i)=>{
  img.classList.toggle('showing',i===index);
  img.setAttribute('aria-hidden',String(i!==index));
@@ -59,7 +59,7 @@ document.addEventListener('visibilitychange',schedule);
 show(0);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(box);
 }
-setupCarousel('dayShow','dayDots',['晨光開店','準備便當','開窗迎客']);</script>
+setupCarousel('dayShow','dayDots',['庭院早安','追蝴蝶','池畔看魚']);</script>
 
   <div class="header">
     <div class="header-left"><div id="v2020-tip" role="status"><span class="guide-clover" aria-hidden="true"></span><span class="guide-copy"><strong>請先選擇日期與店家</strong><small>從上方選單選擇用餐場次，即可開始點餐。</small></span></div>
@@ -75,15 +75,15 @@ setupCarousel('dayShow','dayDots',['晨光開店','準備便當','開窗迎客']
 
   <div class="time-notice-bar" id="timeNoticeBar">
     <span class="h24-deadline"><span class="h24-clock" aria-hidden="true"></span>每日 09:30 截止，請提早完成點餐！</span>
-    <span class="countdown-badge" id="countdownTimer">⏳ 計算中...</span>
+    <span class="countdown-badge" id="countdownTimer">計算中...</span>
     <button type="button" id="shibaFeedbackOpen" aria-label="開啟意見箱" title="意見回饋"><span class="feedback-mark" aria-hidden="true"></span><span class="yt-feedback-label">意見回饋</span></button>
   </div>
 
-<div class="nav-tabs"><button class="tab-btn active yt-action-order" id="tabOrder" onclick="v2020OrderClick()"><svg class="plaque" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wash-order" x2="0" y2="1"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#ffdfb9"/></linearGradient><path id="edge-order" d="M65 6 Q200 0 335 6 Q365 6 377 32 C403 53 403 97 377 118 Q365 145 335 144 Q200 149 65 144 Q34 145 23 118 C-3 97 -3 53 23 32 Q34 6 65 6Z"/></defs><use href="#edge-order" fill="url(#wash-order)" stroke="#c5a87b" stroke-width="3"/><use href="#edge-order" transform="translate(7 6) scale(.965 .92)" stroke="#d8a576" stroke-width="2" fill="none"/><g fill="#bf8b47"><circle cx="19" cy="75" r="4"/><circle cx="381" cy="75" r="4"/></g></svg><img class="dish" data-art="order" alt=""><span class="caption">我要點餐<small>請先選擇日期與店家</small></span></button><button class="tab-btn yt-action-query" id="tabCancel" onclick="switchTab('cancel')"><svg class="plaque" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wash-query" x2="0" y2="1"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#dbe3fa"/></linearGradient><path id="edge-query" d="M65 6 Q200 0 335 6 Q365 6 377 32 C403 53 403 97 377 118 Q365 145 335 144 Q200 149 65 144 Q34 145 23 118 C-3 97 -3 53 23 32 Q34 6 65 6Z"/></defs><use href="#edge-query" fill="url(#wash-query)" stroke="#c5a87b" stroke-width="3"/><use href="#edge-query" transform="translate(7 6) scale(.965 .92)" stroke="#92a9c6" stroke-width="2" fill="none"/><g fill="#bf8b47"><circle cx="19" cy="75" r="4"/><circle cx="381" cy="75" r="4"/></g></svg><img class="dish" data-art="query" alt=""><span class="caption">查詢訂單<small>查詢訂單／取消訂單</small></span></button></div>
+<div class="nav-tabs"><button class="tab-btn active yt-action-order" id="tabOrder" onclick="v2020OrderClick()"><span class="caption"><b>我要點餐</b><small>請先選擇日期與店家</small></span></button><button class="tab-btn yt-action-query" id="tabCancel" onclick="switchTab('cancel',true)"><span class="caption"><b>查詢訂單</b><small>查詢訂單／取消訂單</small></span></button></div>
 
   <div class="container">
     <div id="pageRules">
-      <div class="card"><div class="announcement-frame"><h2><img data-art="shop" alt=""><strong>點餐須知</strong><img data-art="cat" alt=""></h2>
+      <div class="card"><div class="announcement-frame"><h2><img data-art="shiro" alt=""><strong>點餐須知</strong><i aria-hidden="true">☘</i></h2>
         
         <div class="forest-rules-copy" data-ui="notice-copy">
           <p data-ui="notice-steps">① 選擇日期與店家 → ② 填姓名與部門 → ③ 選餐並確認送出</p>
@@ -97,10 +97,10 @@ setupCarousel('dayShow','dayDots',['晨光開店','準備便當','開窗迎客']
         </div>
 
         </div>
-        <section id="napShow" aria-label="新的開始，好運相伴" class="modern-blessing-banner sea-footer">
-<img class="showing" alt="開飯囉，好運上桌" data-art="footer-1"><img aria-hidden="true" data-art="footer-2" alt="新的開始，好運相伴" loading="eager"><img aria-hidden="true" alt="辛苦了，明天見" data-art="footer-3"></section><nav id="napDots" aria-label="午休圖片切換"></nav>
+        <section id="napShow" aria-label="庭院午後" class="modern-blessing-banner sea-footer">
+<img class="showing" alt="午餐時間" data-art="footer-1"><img aria-hidden="true" data-art="footer-2" alt="庭院午後" loading="eager"><img aria-hidden="true" alt="夕陽相伴" data-art="footer-3"><div class="railTitle" aria-hidden="true">開飯囉～<br>慢慢享用～</div></section><nav id="napDots" aria-label="午休圖片切換"></nav>
 <script>
-setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，好運相伴','辛苦了，明天見']);</script>
+setupCarousel('napShow','napDots',['午餐時間','庭院午睡','夕陽相伴']);</script>
         </div>
         
       </div>
@@ -108,7 +108,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
 
     <div id="pageOrder" style="display: none;">
       <div class="card" id="userInfoCard">
-        <h2 class="profile-card-heading"><img alt="" width="46" height="46" data-ui="profile-icon" id="profileCat" data-art="cat"><span>基本資料<small>填好資料，方便取餐與查詢</small></span></h2>
+        <h2 class="profile-card-heading"><img alt="" width="46" height="46" data-ui="profile-icon" id="profileCat" data-art="shiro"><span>基本資料<small>填好資料，方便取餐與查詢</small></span></h2>
         <div class="form-group">
           <label>姓名或綽號 *</label>
           <input type="text" id="userName" placeholder="請輸入姓名或綽號">
@@ -151,7 +151,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
     <button class="btn-submit" id="btnSubmitOrder" disabled onclick="openConfirmModal()">確認送出點餐</button>
   </div>
 
-<button class="top-btn sea-top" aria-label="置頂，回到頁首" title="置頂" onclick="scrollToTop()"><span><img alt="" data-art="cat"><b>↑ 置頂</b></span></button>
+<button class="top-btn sea-top" aria-label="置頂，回到頁首" title="置頂" onclick="scrollToTop()"><span class="chime"><img data-art="dog7" alt=""><span class="wood" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3 10L9 4L15 10M9 4V16"/></svg>置頂</span></span></button>
 
   <div class="modal" id="confirmModal">
     <div class="modal-content" data-ui="confirm-dialog">
@@ -262,9 +262,10 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
   <div id="printSection" style="display:none;"></div>
 
 <script>
-    // 二月好運食堂測試站。點餐、查詢及列印共用部門順序。
+    // V61 海風測試站。點餐、查詢及列印共用部門順序。
     const departments = ["製造部門", "品檢部門", "品保部門", "倉儲部門", "管理部門", "工程部門", "研發部門", "生管部門", "會計部門", "業務部門", "採購部門"];
-    const departmentButtons = departments.map(name => `<button type="button" class="hdept-option" role="option" aria-selected="false" data-value="${name}"><span class="dept-painted-cat dept-photo" aria-hidden="true"></span><span class="dept-word"><strong>${name}</strong></span></button>`).join('');
+    
+    const departmentButtons = departments.map((name,i) => `<button type="button" class="hdept-option" role="option" aria-selected="false" data-value="${name}"><span class="deptMark" aria-hidden="true" style="--pos:${i%4*100/3}% ${Math.floor(i/4)*50}%"></span><span class="dept-word"><strong>${name}</strong></span></button>`).join('');
     for (const panel of document.querySelectorAll('.hdept-panel')) panel.innerHTML = departmentButtons;
 
     const API_URL = "https://script.google.com/macros/s/AKfycbxGaEs5nFa2dZL0Cm4IGbav43Jp7MIBKQ8tyXhMHDLp7YATlx0lcTmXxoAgc5QVEs0U/exec";
@@ -1726,13 +1727,13 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
         const curEv = globalActiveEvents.find(e => `${e.date}_${e.store}` === currentEventKey);
         
         if (curEv && !validEventDate(curEv.date)) {
-          timerEl.innerText = '⛔ 舊場次缺少年份，請管理員關閉後以完整日期重開';
+          timerEl.innerText = '舊場次缺少年份，請管理員關閉後以完整日期重開';
           if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = '🔒 場次日期待更新'; }
           return;
         }
 
         if (curEv && curEv.cutoffBatch >= 3) {
-          timerEl.innerText = '⛔ 今日點餐已完結 (已完成3單)';
+          timerEl.innerText = '今日點餐已完結 (已完成3單)';
           if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.innerText = '🔒 點餐已完結 (已滿3單)';
@@ -1741,7 +1742,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
         }
 
         if (curEv && curEv.alwaysOpen) {
-          timerEl.innerText = '🔓 全天開放點餐中';
+          timerEl.innerText = '全天開放點餐中';
           if (submitBtn && calculateGrandTotalValue() > 0) {
             submitBtn.disabled = false;
             submitBtn.innerText = '確認送出點餐';
@@ -1751,7 +1752,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
 
         const targetTime = getTargetCutoffTime();
         if (!targetTime) {
-          timerEl.innerText = '⏰ 09:30 截止點餐';
+          timerEl.innerText = '09:30 截止點餐';
           return;
         }
 
@@ -1759,7 +1760,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
         const diff = targetTime - now;
 
         if (diff <= 0) {
-          timerEl.innerText = '⛔ 今日點餐已截止';
+          timerEl.innerText = '今日點餐已截止';
           if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.innerText = '🔒 點餐時間已截止';
@@ -1771,9 +1772,9 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
           const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
 
           if (days > 0) {
-            timerEl.innerText = `⏳ 距離截止剩餘 ${days}天 ${hrs}:${mins}:${secs}`;
+            timerEl.innerText = `距離截止剩餘 ${days}天 ${hrs}:${mins}:${secs}`;
           } else {
-            timerEl.innerText = `⏳ 距離截止剩餘 ${hrs}:${mins}:${secs}`;
+            timerEl.innerText = `距離截止剩餘 ${hrs}:${mins}:${secs}`;
           }
           
           if (submitBtn && calculateGrandTotalValue() > 0) {
@@ -1945,7 +1946,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
         }
       });
     }
-    function switchTab(tab) {
+    function switchTab(tab,fromQueryButton=false) {
       if (tab === 'order') {
         document.getElementById('pageRules').style.display = currentEventKey === 'rules' ? 'block' : 'none';
         document.getElementById('pageOrder').style.display = currentEventKey === 'rules' ? 'none' : 'block';
@@ -1963,7 +1964,10 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
         document.getElementById('tabCancel').classList.add('active');
         document.getElementById('tabOrder').classList.remove('active');
       }
-      if(tab!=='order')alignForm46(true);
+      if(fromQueryButton){
+        const bar=document.getElementById('timeNoticeBar');
+        window.scrollTo({top:Math.max(0,bar.getBoundingClientRect().top+scrollY-14),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+      }else if(tab!=='order')alignForm46(true);
       else if(currentEventKey!=='rules')alignForm46(false);
       else scrollToTop();
     }
@@ -2578,7 +2582,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
       if (isEventExpired()) {
         const curEv = globalActiveEvents.find(e => `${e.date}_${e.store}` === currentEventKey);
         if (curEv && !validEventDate(curEv.date)) {
-          timerEl.innerText = '⛔ 舊場次缺少年份，請管理員關閉後以完整日期重開';
+          timerEl.innerText = '舊場次缺少年份，請管理員關閉後以完整日期重開';
           if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = '🔒 場次日期待更新'; }
           return;
         }
@@ -3957,7 +3961,7 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
   panel.querySelectorAll('.hdept-option').forEach(option=>option.addEventListener('click',()=>{
    input.value=option.dataset.value;label.textContent=option.dataset.value;
    trigger.dataset.pet='true';
-   trigger.style.setProperty('--portrait-pos',getComputedStyle(option.querySelector('.dept-photo')).backgroundPosition);
+   trigger.querySelector('.deptMark')?.remove();trigger.prepend(option.querySelector('.deptMark').cloneNode(true));
    panel.querySelectorAll('.hdept-option').forEach(o=>{o.setAttribute('aria-selected',String(o===option));o.querySelector('.hdept-check')?.remove()});
    const tick=document.createElement('span');tick.className='hdept-check';tick.textContent='✓';option.appendChild(tick);
    panel.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus();input.dispatchEvent(new Event('change',{bubbles:true}));
@@ -4115,8 +4119,8 @@ setupCarousel('napShow','napDots',['開飯囉，好運上桌','新的開始，�
  f.y+=dt*f.speed;if(f.y>=h+40)f.y=0;const t=f.y/(h+40),angle=clock*1.35+f.phase;
  const inset=17+f.lane*Math.min(w*.11,86)+10*Math.sin(angle*.6)+5*Math.cos(angle);
  ctx.save();ctx.translate(i%2?w-inset:inset,t*(h+40)-20);
- ctx.rotate(f.phase+clock*.86+.6*Math.sin(angle));
- ctx.scale(f.size,f.size*(.65+.29*Math.sin(angle*1.34)));
+ ctx.rotate(f.phase+clock*.37+.22*Math.sin(angle));
+ ctx.scale(f.size,f.size*(.95+.05*Math.sin(angle*1.34)));
  ctx.globalAlpha=Math.min(1,t*8,(1-t)*8)*.81;
  ctx.globalAlpha*=.66;
  for(let leaf=0;leaf<4;leaf++){
@@ -4158,16 +4162,16 @@ function play(btn){
  btn.querySelectorAll('sea-bubble').forEach(n=>n.remove());
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const scale=btn.classList.contains("top-btn")?.85:Math.min(1.6,btn.clientWidth/175);
- const topKey=btn.classList.contains("top-btn");(topKey?[4,95,14,85,0,100]:[6,15,27,39,49,59,70,79,90,96]).forEach((x,j)=>{
+ const topKey=btn.classList.contains("top-btn");(topKey?[7,93,14,86,3,97]:[6,15,27,39,49,59,70,79,90,96]).forEach((x,j)=>{
  const el=document.createElement('sea-bubble'),d=[14,7,10,17,6,11,8,15,6,10][j]*scale;
  el.setAttribute('aria-hidden','true');
- el.style.cssText='display:block!important;pointer-events:none;position:absolute;z-index:20;left:'+x+'%;bottom:5%;width:'+d+'px;height:'+d+'px;border-radius:50%;border:1px solid #58abcac9;background:radial-gradient(circle at 29% 24%,white 0 9%,transparent 15%),radial-gradient(circle at 55% 44%,#ffffff18 34%,#88ddf695 68%,white 85%);box-shadow:inset 0 0 2px white,0 1px 3px #2a879860';
- btn.append(el);
+ el.style.cssText='display:block!important;pointer-events:none;position:absolute;z-index:20;left:'+x+'%;bottom:5%;width:'+d+'px;height:'+d+'px;background:center/contain no-repeat url("'+seaArt[btn.id==='tabOrder'?'acer':'lucky']+'")';
+ if(topKey){el.style.bottom='35%';el.style.width=el.style.height=(10+j%3*2)+'px';if(!j)btn.querySelector('.wood svg').animate([{transform:'none'},{transform:'translateY(-4px)'},{transform:'none'}],{duration:520})}btn.append(el);
  const frames=Array.from({length:25},(_,k)=>{
  const t=k/24;
- return {opacity:Math.min(1,t*7,(1-t)*2.7),transform:'translate(calc(-50% + '+Math.sin(t*6+j*2)*6+'px),-'+t*(76+j%4*13)*scale+'px) scale('+(0.56+.67*t)+')'}
+ return {opacity:Math.min(1,t*7,(1-t)*2.7),transform:'translate(calc(-50% + '+Math.sin(t*6+j*2)*(topKey?3:6)+'px),-'+t*(76+j%4*13)*scale*(topKey?.46:.45)+'px) scale('+(0.56+.67*t)+')'}
  });
- const a=el.animate(frames,{duration:810+j%4*82,delay:j*77%245,fill:'both'});
+ const a=el.animate(frames,{duration:topKey?1240+j*55:810+j%4*82,delay:j*77%245,fill:'both'});
  a.onfinish=a.oncancel=()=>el.remove()
  })
 }
